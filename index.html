@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -50,29 +51,17 @@
     }
 
     /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F1F5F9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
     /* Chat typing dots animation */
     @keyframes bounceDot {
       0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
       40% { transform: scale(1); opacity: 1; }
     }
-    .typing-dot {
-      animation: bounceDot 1.3s infinite ease-in-out both;
-    }
+    .typing-dot { animation: bounceDot 1.3s infinite ease-in-out both; }
     .typing-dot:nth-child(1) { animation-delay: -0.32s; }
     .typing-dot:nth-child(2) { animation-delay: -0.16s; }
 
@@ -81,51 +70,67 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade-in {
-      animation: fadeInUp 0.28s ease-out forwards;
-    }
+    .animate-fade-in { animation: fadeInUp 0.26s ease-out forwards; }
 
-    /* Slide over transition */
-    .slide-panel {
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Wrong password shake animation */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
     }
+    .animate-shake { animation: shakeX 0.38s ease-in-out; }
+
+    /* Slide-over transition */
+    .slide-panel { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- ==================== TOP FIXED NAVIGATION BAR ==================== -->
   <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <!-- Brand Logo & Title -->
-      <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-lgred flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0">
           HP
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-bold text-charcoal tracking-tight text-base sm:text-lg truncate">HIPLAZA</span>
-            <span class="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-lgred-light text-lgred border border-lgred-soft">LG베스트샵 HR</span>
+            <span class="hidden md:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-lgred-light text-lgred border border-lgred-soft">LG베스트샵 HR</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 truncate">AI 직무분석 &amp; 맞춤형 CDP 플랫폼</p>
+          <p class="text-[11px] text-slate-500 truncate">AI 직무분석 &amp; 맞춤형 CDP 플랫폼</p>
         </div>
       </div>
 
-      <!-- Mode Switcher Tabs -->
-      <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 shrink-0" aria-label="모드 전환">
-        <button id="nav-employee-btn" onclick="switchMode('employee')"
-          class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-lgred shadow-sm">
-          <i data-lucide="message-square-sparkles" class="w-4 h-4"></i>
-          <span class="hidden md:inline">임직원 모드:</span>
-          <span>AI 직무 인터뷰 &amp; CDP</span>
+      <!-- Mode Switcher & AI Engine Settings -->
+      <div class="flex items-center gap-2 shrink-0">
+        <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70" aria-label="모드 전환">
+          <button id="nav-employee-btn" onclick="switchMode('employee')"
+            class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-lgred shadow-sm">
+            <i data-lucide="message-square-sparkles" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">임직원 인터뷰</span>
+            <span class="sm:hidden">인터뷰</span>
+          </button>
+          <button id="nav-admin-btn" onclick="requestAdminMode()"
+            class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-charcoal">
+            <i id="nav-admin-lock-icon" data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">관리자 DB</span>
+            <span class="sm:hidden">관리자</span>
+            <span id="nav-db-count" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700">5</span>
+          </button>
+        </nav>
+
+        <!-- Optional AI Engine Settings Button -->
+        <button type="button" onclick="openEngineModal()" title="AI 엔진 설정"
+          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+          <span id="engine-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="engine-status-label" class="hidden lg:inline">내장 지능형 엔진</span>
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-slate-500"></i>
         </button>
-        <button id="nav-admin-btn" onclick="switchMode('admin')"
-          class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-charcoal">
-          <i data-lucide="database" class="w-4 h-4"></i>
-          <span class="hidden md:inline">관리자 모드:</span>
-          <span>직무분석 DB</span>
-          <span id="nav-db-count" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700">5</span>
-        </button>
-      </nav>
+      </div>
     </div>
   </header>
 
@@ -148,14 +153,14 @@
           <div class="relative z-10 max-w-3xl">
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lgred-light text-lgred text-xs font-semibold mb-3">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>하이프라자 인사기획팀 직무 고도화 &amp; 커리어 설계 파일럿</span>
+              <span>하이프라자 인사기획팀 직무 고도화 &amp; 커리어 설계 플랫폼 (독립형 v2.0)</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-bold text-charcoal tracking-tight leading-snug">
-              AI와의 짧은 대화로 <span class="text-lgred">나만의 표준 직무기술서</span>와<br class="hidden sm:inline" />
+              AI와의 구조화 대화로 <span class="text-lgred">표준 직무기술서(JD)</span>와<br class="hidden sm:inline" />
               <span class="text-lgred">맞춤형 CDP 로드맵</span>을 완성해 보세요.
             </h1>
             <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-              직무기술서 작성이 막막하거나 기존 초안이 부실해도 괜찮습니다. AI 직무분석 전문가가 가전유통 실무에 맞춘 쉬운 꼬리질문으로 핵심 과업, 업무 비중, 성장 경로까지 자동으로 정리해 드립니다.
+              답변이 짧거나 추상적이어도 괜찮습니다. 지능형 직무분석 엔진이 가전유통 실무에 맞춘 꼬리질문으로 핵심 과업, 업무 비중(%), 사용 시스템, Pain Point까지 자동으로 구조화해 드립니다.
             </p>
           </div>
         </div>
@@ -173,7 +178,7 @@
                 <span id="badge-type-new" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-lgred text-white">선택됨</span>
               </div>
               <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-                기존 직무기술서가 없어도 소속 직군만 선택하면 AI가 5단계 대화로 업무를 구조화해 드립니다.
+                기존 직무기술서가 없어도 직군만 선택하면 5단계 맞춤형 대화로 업무를 체계적으로 정리해 드립니다.
               </p>
             </div>
           </button>
@@ -189,7 +194,7 @@
                 <span id="badge-type-draft" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-lgred text-white">선택됨</span>
               </div>
               <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-                기존에 작성된 부실한 초안을 붙여넣거나(.txt/.csv) 불러오면, 누락·모호한 부분만 AI가 집중 보완합니다.
+                기존에 작성된 부실한 초안을 붙여넣거나(.txt/.csv) 불러오면, 누락·모호한 부분만 집중 보완합니다.
               </p>
             </div>
           </button>
@@ -213,7 +218,7 @@
               <label for="emp-name" class="block text-sm font-semibold text-charcoal mb-1.5">
                 2. 성명 또는 닉네임 <span class="text-slate-400 font-normal">(선택)</span>
               </label>
-              <input id="emp-name" type="text" placeholder="예: 홍길동 (미입력 시 익명 참여)"
+              <input id="emp-name" type="text" placeholder="예: 김하이 (미입력 시 익명 참여)"
                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-lgred/20 focus:border-lgred transition" />
             </div>
             <div>
@@ -233,7 +238,7 @@
                   4. 기존 직무기술서 초안 입력 또는 파일 업로드 <span class="text-lgred">*</span>
                 </label>
                 <p class="text-xs text-slate-500 mt-0.5">
-                  추상적이거나 2~3줄짜리 짧은 내용이어도 좋습니다. AI가 부족한 항목을 진단해 질문합니다.
+                  짧고 추상적인 초안일수록 고도화 전후(As-Is vs. To-Be) 비교 효과가 뚜렷하게 나타납니다.
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -258,7 +263,7 @@
           <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
             <div class="flex items-center gap-2 text-xs text-slate-500">
               <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-              <span>인터뷰 소요 시간 약 2~3분 · 완료 즉시 표준 JD와 맞춤형 CDP 리포트가 자동 생성됩니다.</span>
+              <span>외부 API 키 없이 100% 작동 · 완료 시 CSV/JSON/AI고도화용 마크다운(.md) 즉시 내보내기 지원</span>
             </div>
             <button type="button" onclick="startInterview()"
               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-lgred hover:bg-lgred-hover text-white font-bold text-sm shadow-sm transition-all">
@@ -274,7 +279,7 @@
         <!-- Top Progress Header -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-card">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div class="flex items-center gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
               <span id="chat-job-badge" class="px-3 py-1 rounded-full bg-lgred-light text-lgred text-xs font-bold border border-lgred-soft">매장 영업/매니저</span>
               <span id="chat-mode-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">신규 인터뷰</span>
               <span id="chat-emp-label" class="text-xs text-slate-500 hidden sm:inline"></span>
@@ -287,17 +292,13 @@
           </div>
 
           <!-- 5-Step Progress Bar -->
-          <div class="grid grid-cols-5 gap-1.5 sm:gap-3" id="step-progress-bar">
-            <!-- Rendered by JS -->
-          </div>
+          <div class="grid grid-cols-5 gap-1.5 sm:gap-3" id="step-progress-bar"></div>
         </div>
 
         <!-- Chat Window -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-card flex flex-col overflow-hidden" style="height: calc(100vh - 285px); min-height: 470px; max-height: 680px;">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-card flex flex-col overflow-hidden" style="height: calc(100vh - 285px); min-height: 480px; max-height: 690px;">
           <!-- Messages Area -->
-          <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50/50">
-            <!-- Chat bubbles appended here -->
-          </div>
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50/50"></div>
 
           <!-- Quick Reply Chips & Input Area -->
           <div class="border-t border-slate-200 bg-white p-3 sm:p-4 space-y-3">
@@ -305,11 +306,9 @@
             <div id="quick-replies-wrapper" class="space-y-1.5">
               <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                 <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
-                <span>예시 답변 빠른 입력 (시연용 클릭 즉시 전송)</span>
+                <span>예시 답변 빠른 입력 (클릭 시 즉시 전송 · 직접 짧게 입력해 꼬리질문 테스트도 가능)</span>
               </div>
-              <div id="quick-replies-container" class="flex flex-wrap gap-2">
-                <!-- Chips populated by JS -->
-              </div>
+              <div id="quick-replies-container" class="flex flex-wrap gap-2"></div>
             </div>
 
             <!-- Text Input Form -->
@@ -329,8 +328,8 @@
 
       <!-- STEP 5 RESULT: REPORT & CDP SCREEN -->
       <div id="emp-result-view" class="hidden animate-fade-in space-y-6">
-        <!-- Auto-save Success Banner -->
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- Auto-save Success & Multi-format Export Banner -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="flex items-start sm:items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
               <i data-lucide="check-circle-2" class="w-5 h-5"></i>
@@ -338,18 +337,28 @@
             <div>
               <h2 class="font-bold text-emerald-900 text-sm sm:text-base">직무분석 리포트 및 맞춤형 CDP가 생성되었습니다!</h2>
               <p class="text-xs sm:text-sm text-emerald-700 mt-0.5">
-                분석된 직무 데이터가 <strong>[관리자 모드: 전사 직무분석 마스터 DB]</strong>에 실시간 자동 적재되었습니다.
+                결과가 마스터 DB에 자동 저장되었으며, 외부 AI(ChatGPT/Gemini/Claude) 2차 고도화용 파일로 바로 다운로드할 수 있습니다.
               </p>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="switchMode('admin')"
-              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-charcoal hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
-              <i data-lucide="database" class="w-4 h-4"></i>
-              관리자 DB에서 확인하기
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="exportSingleRecord('md')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-lgred hover:bg-lgred-hover text-white text-xs font-bold shadow-sm transition">
+              <i data-lucide="file-code-2" class="w-4 h-4"></i>
+              AI 고도화용 (.md)
+            </button>
+            <button type="button" onclick="exportSingleRecord('csv')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-charcoal border border-slate-300 text-xs font-bold transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+              CSV
+            </button>
+            <button type="button" onclick="exportSingleRecord('json')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-charcoal border border-slate-300 text-xs font-bold transition">
+              <i data-lucide="braces" class="w-4 h-4 text-indigo-600"></i>
+              JSON
             </button>
             <button type="button" onclick="resetToSetup()"
-              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold transition">
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-charcoal hover:bg-slate-800 text-white text-xs font-semibold transition">
               <i data-lucide="plus" class="w-4 h-4"></i>
               새 인터뷰
             </button>
@@ -376,7 +385,6 @@
             </button>
           </div>
 
-          <!-- Tab Content Container -->
           <div class="p-5 sm:p-8">
             <div id="result-panel-jd" class="space-y-6"></div>
             <div id="result-panel-compare" class="hidden space-y-6"></div>
@@ -391,31 +399,46 @@
     <!-- =================================================================== -->
     <section id="admin-mode" class="hidden animate-fade-in space-y-6">
       <!-- Admin Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div class="inline-flex items-center gap-1.5 text-xs font-bold text-lgred uppercase tracking-wider mb-1">
-            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
-            <span>HIPLAZA HR Analytics &amp; Job Master DB</span>
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span>HIPLAZA HR Analytics &amp; Job Master DB (관리자 인증됨)</span>
           </div>
           <h1 class="text-2xl font-bold text-charcoal">전사 직무분석 데이터베이스 &amp; HR 인사이트</h1>
-          <p class="text-sm text-slate-500 mt-1">임직원 AI 직무 인터뷰를 통해 구조화된 직무 데이터를 실시간으로 관리하고 업무 효율화 포인트를 도출합니다.</p>
+          <p class="text-sm text-slate-500 mt-1">수집된 직무 데이터와 인터뷰 원문을 CSV·JSON·AI 고도화용 마크다운(.md)으로 내보내 2차 직무 고도화에 활용할 수 있습니다.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openResetConfirm()"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-300 text-xs font-semibold transition">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            샘플 데이터 초기화
+          <button type="button" onclick="exportDBToCSV()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-lgred hover:bg-lgred-hover text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            CSV 다운로드
           </button>
-          <button type="button" onclick="exportToCSV()"
-            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-lgred hover:bg-lgred-hover text-white text-xs sm:text-sm font-bold shadow-sm transition">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            CSV 다운로드 (엑셀용)
+          <button type="button" onclick="exportDBToJSON()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-charcoal border border-slate-300 text-xs font-bold transition">
+            <i data-lucide="braces" class="w-4 h-4 text-indigo-600"></i>
+            JSON 다운로드
+          </button>
+          <button type="button" onclick="exportDBToMarkdown()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-charcoal hover:bg-slate-800 text-white text-xs font-bold transition">
+            <i data-lucide="file-code-2" class="w-4 h-4 text-rose-400"></i>
+            전체 AI 고도화용 (.md)
+          </button>
+          <button type="button" onclick="openResetConfirm()"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-300 text-xs font-semibold transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            초기화
+          </button>
+          <button type="button" onclick="logoutAdmin()"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-lgred border border-rose-200 text-xs font-bold transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            관리자 잠금
           </button>
         </div>
       </div>
 
-      <!-- Inline Reset Confirmation Banner (No browser confirm()) -->
+      <!-- Inline Reset Confirmation Banner -->
       <div id="reset-confirm-box" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 text-amber-900 text-sm">
           <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0"></i>
@@ -428,11 +451,9 @@
       </div>
 
       <!-- Top 4 KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="admin-kpi-grid">
-        <!-- Rendered by JS -->
-      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="admin-kpi-grid"></div>
 
-      <!-- Charts Grid (2 Columns) -->
+      <!-- Charts Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-card">
           <div class="flex items-center justify-between mb-4">
@@ -453,7 +474,7 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="font-bold text-charcoal text-base">업무 개선 / 자동화 잠재력 분포</h3>
-              <p class="text-xs text-slate-500">AI가 진단한 반복·수기 업무 BPR/RPA 전환 우선순위</p>
+              <p class="text-xs text-slate-500">반복·수기 업무 BPR/RPA 전환 우선순위 분포</p>
             </div>
             <span class="p-2 rounded-lg bg-slate-100 text-slate-700">
               <i data-lucide="pie-chart" class="w-4 h-4"></i>
@@ -467,7 +488,6 @@
 
       <!-- Master DB Table Section -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
-        <!-- Filter Bar -->
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50/50">
           <div class="flex items-center gap-2">
             <h3 class="font-bold text-charcoal text-base">직무분석 마스터 DB</h3>
@@ -493,7 +513,6 @@
           </div>
         </div>
 
-        <!-- Responsive Table -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -507,47 +526,146 @@
                 <th class="py-3.5 px-4 text-right">상세</th>
               </tr>
             </thead>
-            <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- ==================== ADMIN AUTHENTICATION MODAL ==================== -->
+  <div id="admin-auth-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeAdminAuthModal()" class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"></div>
+    <div id="admin-auth-card" class="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 sm:p-7 animate-fade-in">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-lgred-light text-lgred flex items-center justify-center shrink-0">
+            <i data-lucide="shield-alert" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-charcoal">관리자 보안 인증</h2>
+            <p class="text-xs text-slate-500 mt-0.5">전사 직무분석 DB 열람을 위해 비밀번호를 입력하세요.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminAuthModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitAdminPassword(event)" class="space-y-4">
+        <div>
+          <label for="admin-pw-input" class="block text-xs font-bold text-slate-600 mb-1.5">관리자 비밀번호</label>
+          <input id="admin-pw-input" type="password" autocomplete="off" placeholder="비밀번호를 입력하세요"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-lgred/20 focus:border-lgred transition" />
+          <p id="admin-pw-error" class="hidden mt-2 text-xs font-semibold text-red-600 flex items-center gap-1">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+            <span>비밀번호가 일치하지 않습니다. 다시 확인해 주세요.</span>
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="closeAdminAuthModal()"
+            class="flex-1 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+            취소
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-lgred hover:bg-lgred-hover text-white text-sm font-bold shadow-sm transition">
+            인증 및 입장
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400 text-center">
+        초기 비밀번호: <strong class="text-slate-600">hiplaza2026</strong> / 코드 내 <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-600">ADMIN_PASSWORD</code> 변수에서 변경 가능
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AI ENGINE SETTINGS MODAL (OPTIONAL GEMINI API) ==================== -->
+  <div id="engine-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeEngineModal()" class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"></div>
+    <div class="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 animate-fade-in space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-charcoal flex items-center gap-2">
+            <i data-lucide="cpu" class="w-5 h-5 text-lgred"></i> AI 인터뷰 엔진 설정
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">기본 내장 엔진으로 깃허브에서 100% 오프라인 작동합니다.</p>
+        </div>
+        <button type="button" onclick="closeEngineModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+          <input type="radio" name="engine-mode" value="offline" id="radio-engine-offline" onchange="toggleApiKeyField()" class="mt-1 accent-lgred" />
+          <div>
+            <div class="text-sm font-bold text-charcoal">내장 지능형 엔진 (기본 · 권장)</div>
+            <div class="text-xs text-slate-500 mt-0.5">API 키 없이도 답변 구체성·비중(%)·시스템·Pain Point·커리어 분기를 동적으로 처리합니다.</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+          <input type="radio" name="engine-mode" value="gemini" id="radio-engine-gemini" onchange="toggleApiKeyField()" class="mt-1 accent-lgred" />
+          <div>
+            <div class="text-sm font-bold text-charcoal">실시간 Gemini LLM 모드 (선택)</div>
+            <div class="text-xs text-slate-500 mt-0.5">개인 Gemini API 키를 입력해 실시간 생성형 AI 대화를 사용합니다. (브라우저에만 임시 저장)</div>
+          </div>
+        </label>
+      </div>
+
+      <div id="api-key-input-box" class="hidden space-y-1.5">
+        <label for="gemini-key-input" class="block text-xs font-bold text-slate-600">Google AI Studio Gemini API Key</label>
+        <input id="gemini-key-input" type="password" placeholder="AIza..."
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-lgred/20 focus:border-lgred" />
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeEngineModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">취소</button>
+        <button type="button" onclick="saveEngineSettings()" class="px-4 py-2 rounded-xl bg-lgred hover:bg-lgred-hover text-white text-xs font-bold">설정 저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== ADMIN DETAIL SLIDE-OVER SIDE PANEL ==================== -->
   <div id="detail-panel-backdrop" class="fixed inset-0 z-50 hidden">
-    <div onclick="closeDetailPanel()" class="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px] transition-opacity"></div>
+    <div onclick="closeDetailPanel()" class="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px]"></div>
     <div id="detail-panel" class="slide-panel translate-x-full absolute right-0 top-0 h-full w-full max-w-2xl bg-white shadow-2xl flex flex-col">
       <!-- Panel Header -->
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <div>
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 gap-3">
+        <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span id="panel-job-group" class="px-2.5 py-0.5 rounded-full bg-lgred-light text-lgred text-xs font-bold"></span>
             <span id="panel-created-at" class="text-xs text-slate-400"></span>
           </div>
-          <h2 id="panel-job-title" class="font-bold text-lg text-charcoal mt-1"></h2>
+          <h2 id="panel-job-title" class="font-bold text-lg text-charcoal mt-1 truncate"></h2>
         </div>
-        <button type="button" onclick="closeDetailPanel()" class="p-2 rounded-xl hover:bg-slate-200 text-slate-500 transition" aria-label="닫기">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="exportPanelRecord('md')" title="AI 고도화용 마크다운 다운로드"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-lgred hover:bg-lgred-hover text-white text-xs font-bold transition">
+            <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i>
+            AI용 (.md)
+          </button>
+          <button type="button" onclick="closeDetailPanel()" class="p-2 rounded-xl hover:bg-slate-200 text-slate-500 transition" aria-label="닫기">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
       <!-- Panel Body -->
-      <div id="panel-content" class="flex-1 overflow-y-auto p-6 space-y-6">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="panel-content" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
     </div>
   </div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     /* =========================================================================
-       1. CONSTANTS, CONFIGURATION & DOMAIN DATA (HIPLAZA / LG BEST SHOP)
+       1. CORE CONFIGURATION (비밀번호 및 저장소 키)
        ========================================================================= */
-    const STORAGE_KEY = 'hiplaza_job_db_v1';
-    const GEMINI_API_KEY = ''; // Canvas runtime automatically injects API key when empty string
-    const GEMINI_MODEL = 'gemini-3-flash-preview';
+    const ADMIN_PASSWORD = 'hiplaza2026'; // 관리자 비밀번호 (필요 시 여기서 변경)
+    const STORAGE_KEY = 'hiplaza_job_db_v2';
+    const ENGINE_KEY_STORAGE = 'hiplaza_ai_engine_cfg_v2';
+    const GEMINI_MODEL = 'gemini-2.5-flash';
 
     const JOB_GROUPS = [
       { id: '매장 영업/매니저', icon: 'store', desc: 'LG베스트샵 가전 상담·판매·구독' },
@@ -565,7 +683,6 @@
       { step: 5, title: 'AI 리포트 완성' },
     ];
 
-    // Sample rough drafts for 방식 2 (기존 직무기술서 초안 고도화)
     const SAMPLE_DRAFTS = {
       '매장 영업/매니저': '매장 고객 응대 및 가전 판매, 진열 관리, 재고 확인, 일일 마감 보고 업무 수행.',
       '지점장/관리자': '지점 매출 관리, 직원 근태 및 교육, 고객 클레임 처리, 본사 지시사항 전달.',
@@ -574,101 +691,105 @@
       '본사 인사/경영지원': '매장 인력 채용 지원, 인사 데이터 관리, 평가 시즌 안내 및 교육 행정 처리.'
     };
 
-    // Quick-reply demo chips per Job Group & Step (Steps 1~4)
     const QUICK_REPLIES = {
       '매장 영업/매니저': {
         1: [
           'LG베스트샵 중대형 매장에서 냉장고·세탁기 등 대형가전과 가전구독(케어십) 상담 및 판매를 담당하는 4년차 매니저입니다.',
-          '혼수·입주 고객 대상 패키지 가전 컨설팅과 매장 내 진열·재고 점검을 함께 맡고 있습니다.'
+          '혼수·입주 고객 대상 오브제컬렉션 패키지 컨설팅과 매장 VMD 진열·재고 점검을 함께 맡고 있습니다.',
+          '그냥 매장 판매 관리해요.'
         ],
         2: [
-          '고객 상담 및 견적·계약 체결(POS/CRM 사용)이 월 55%, 혼수/입주 가망고객 해피콜 및 사후관리가 20%, 일일 마감 정산 및 프로모션 카드할인 대사가 15%, 매장 진열 및 재고 실사가 10%입니다.',
-          '매일 오전 30분 재고/가격표(ESL) 점검을 하고, 주간 단위로 B2C 구독 계약 실적을 ERP에 입력합니다. 상담 비중이 약 60%로 가장 큽니다.'
+          '고객 상담 및 견적·계약 체결(POS/CRM 사용)이 월 55%, 혼수/입주 가망고객 해피콜 20%, 일일 마감 정산 및 카드할인 대사(엑셀/ERP) 15%, 진열 및 재고 실사 10%입니다.',
+          'POS와 CRM으로 매일 가전 상담과 구독 계약을 처리하고, 주간 단위로 재고 점검과 가격표(ESL) 관리를 합니다.'
         ],
         3: [
-          '물류배송팀(설치 일정 조율)과 본사 영업기획팀(프로모션 조건 확인)과 자주 협업합니다. 카드사별/제휴별 복합 할인 조건이 매달 바뀌어 수기로 엑셀 견적표를 다시 계산하는 게 가장 비효율적입니다.',
-          '고객 설치 지연 문의 시 물류 시스템과 매장 POS가 실시간 연동되지 않아 전화로 일일이 확인해야 하는 병목이 큽니다.'
+          '물류배송팀과 본사 영업기획팀과 자주 협업합니다. 카드사별 복합 할인 조건이 매달 바뀌어 수작업으로 엑셀 견적표를 다시 계산하는 게 가장 비효율적입니다.',
+          '고객 설치 지연 문의 시 물류 시스템과 매장 POS가 미연동이라 전화로 일일이 확인해야 하고, 컴플레인 대응 시간이 깁니다.'
         ],
         4: [
-          '고객 니즈를 빠르게 파악해 고가 오브제컬렉션 패키지로 업셀링하는 강점이 있습니다. 3~5년 내 대형 거점 지점장이 되거나, 현장 경험을 살려 본사 영업기획/영업교육 파트로 이동하고 싶습니다.',
-          '데이터 기반으로 단골 고객을 관리하는 데 자신 있으며, 향후 본사 CRM 마케팅이나 지점 관리자로 성장하고 싶습니다.'
+          '고객 니즈를 빠르게 파악해 고가 패키지로 업셀링하는 강점이 있습니다. 3~5년 내 대형 거점 지점장이 되거나, 현장 경험을 살려 본사 영업기획 파트로 이동하고 싶습니다.',
+          '데이터 기반으로 단골 고객을 관리하는 데 자신 있으며, 향후 본사 CRM 마케팅이나 데이터 기반 영업 전문가로 성장하고 싶습니다.'
         ]
       },
       '지점장/관리자': {
         1: [
-          '매니저 12명이 근무하는 수도권 거점 LG베스트샵 지점장입니다. 지점 월 매출 목표 달성, 손익 관리, 인력 코칭을 총괄합니다.',
-          '매장 운영 전반과 대형 VIP 고객 VOC 대응, 지역 입주 박람회 영업 총괄을 맡고 있습니다.'
+          '매니저 12명이 근무하는 수도권 거점 LG베스트샵 지점장입니다. 지점 매출 목표 달성, 손익 관리, 인력 코칭을 총괄합니다.',
+          '매장 운영 전반과 VIP 고객 VOC 대응, 지역 아파트 입주 박람회 제휴 영업을 총괄하고 있습니다.',
+          '지점 전반적 관리 지원합니다.'
         ],
         2: [
-          '일/주간 매출·마진 실적 점검 및 목표 관리(ERP/BI) 35%, 매니저 1:1 영업 코칭 및 근태 관리 30%, VIP 고객 응대 및 고난도 VOC 해결 20%, 지역 상권 분석 및 입주 제휴 영업 15%입니다.',
-          '매일 아침 조회로 프로모션 핵심을 전파하고, 주 1회 저성과 매니저와 롤플레잉 코칭을 진행합니다.'
+          '일/주간 매출·마진 실적 점검(ERP/BI) 35%, 매니저 1:1 영업 코칭 및 근태 관리(HR시스템) 30%, VIP 응대 및 고난도 VOC 해결 20%, 지역 상권 입주 제휴 영업 15%입니다.',
+          'ERP로 매일 매출을 확인하고 매니저 교육과 근태 관리를 진행하며, 주간 단위로 입주 제휴 영업을 챙깁니다.'
         ],
         3: [
-          '본사 영업담당, 인사팀, 시설관리팀과 주로 협업합니다. 본사 각 부서에서 내려오는 중복 실적 보고 양식을 엑셀로 취합해 재보고하는 데 주 5시간 이상 소요되는 게 가장 큰 애로사항입니다.',
-          '신규 입사 매니저 온보딩과 잦은 프로모션 변경 공지를 현장에 숙지시키는 데 시간이 많이 듭니다.'
+          '본사 영업담당, 인사팀, 시설팀과 협업합니다. 본사 부서별로 중복되는 실적 보고서를 엑셀로 취합해 재보고하는 데 주 5시간 이상 걸리는 게 가장 큰 병목입니다.',
+          '신규 인력 온보딩과 잦은 프로모션 변경 공지를 현장에 소통하고 승인 절차를 기다리는 데 지연이 많습니다.'
         ],
         4: [
-          '위기 상황에서도 팀 분위기를 끌어올리고 저성과 지점을 턴어라운드시킨 경험이 강점입니다. 향후 권역(지역) 담당 관리자나 본사 영업전략/인사교육 리더로 성장하고 싶습니다.',
-          '현장 영업 노하우를 표준화하는 데 관심이 많아 본사 영업기획 또는 지점 운영 총괄로 커리어를 넓히고 싶습니다.'
+          '저성과 지점을 턴어라운드시킨 조직관리 역량이 강점입니다. 향후 권역(지역) 담당 관리자나 임원, 또는 본사 영업전략 리더로 성장하고 싶습니다.',
+          '현장 영업 노하우를 표준화하는 데 관심이 많아 본사 영업교육이나 인사/컨설팅 영역으로 커리어를 넓히고 싶습니다.'
         ]
       },
       '본사 영업기획': {
         1: [
           '본사 영업기획팀에서 전국 300여 개 베스트샵의 월간 매출 목표 배분과 프로모션 손익 분석을 담당하고 있습니다.',
-          '채널별(로드샵/백화점/구독) 실적 트래킹과 경영진 주간 영업보고서 작성을 맡고 있는 선임입니다.'
+          '채널별(로드샵/백화점/구독) 실적 트래킹과 경영진 주간 영업보고서 작성을 맡고 있는 선임입니다.',
+          '영업 실적 관리 업무 합니다.'
         ],
         2: [
-          'ERP/SAP 데이터 추출 및 일·주·월간 실적 분석 보고(엑셀/PPT) 40%, 월간 판촉 프로모션 예산 시뮬레이션 및 손익 검증 30%, 지점별 목표 배분 및 현장 질의 대응 20%, 경영회의 자료 작성 10%입니다.',
-          '매주 월요일 전사 실적 마감을 위해 SAP에서 로우 데이터를 내려받아 수동 피벗 가공하는 업무가 약 35%를 차지합니다.'
+          'SAP/ERP 데이터 추출 및 실적 분석 보고(엑셀/PPT) 40%, 월간 판촉 예산 시뮬레이션 및 손익 검증(Power BI) 30%, 지점별 목표 배분 및 현장 질의 대응 20%, 경영회의 자료 작성 10%입니다.',
+          'SAP에서 데이터를 뽑아 엑셀과 파워포인트로 주간/월간 실적 보고서를 만들고 지점 목표를 배분합니다.'
         ],
         3: [
-          '재경팀(손익 마감), 마케팅/MD팀(판촉 조건 협의), 권역 영업담당과 협업합니다. 시스템별 데이터 코드가 달라 매번 엑셀 VLOOKUP으로 수기 대사하고 PPT 장표를 수동 업데이트하는 게 가장 큰 병목입니다.',
-          '지점에서 프로모션 적용 예외 문의를 메신저와 전화로 동시 다발적으로 주어 기획 업무 집중이 어렵습니다.'
+          '재경팀, 마케팅/MD팀, 권역 영업담당과 협업합니다. 매주 SAP 로우 데이터를 엑셀 수작업으로 취합하고 PPT 보고서를 반복 업데이트하는 게 가장 비효율적입니다.',
+          '지점에서 프로모션 예외 문의가 메신저로 몰려 소통 부담이 크고, 결재 승인 지연으로 야근이 잦습니다.'
         ],
         4: [
-          '방대한 판매 데이터에서 지점별 수익성 누수 원인을 찾아내는 분석력이 강점입니다. 3~5년 내 BI 대시보드 기반의 영업전략 파트장 또는 전사 경영기획 전문가로 성장하고 싶습니다.',
-          '데이터 분석 역량(SQL/Python)을 키워 리테일 전략기획 리더나 사업부문 전략 담당으로 도약하고 싶습니다.'
+          '판매 데이터에서 지점별 수익성 누수 원인을 찾아내는 분석력이 강점입니다. 3~5년 내 SQL/파이썬 기반 데이터·AI 영업전략 전문가나 기획 리더로 성장하고 싶습니다.',
+          '전사 경영기획 및 사업전략 총괄 관리자(팀장/임원)로 커리어를 발전시키고 싶습니다.'
         ]
       },
       '본사 마케팅/MD': {
         1: [
-          '본사 상품기획/MD팀에서 LG 가전 구독 상품 및 시즌별(웨딩/이사/여름 에어컨) 프로모션 구색 기획을 담당하고 있습니다.',
-          '매장 VMD 진열 가이드 수립과 제휴 카드·사은품 판촉 캠페인 운영을 맡고 있습니다.'
+          '본사 상품기획/MD팀에서 LG 가전 구독 상품 및 시즌별(웨딩/이사/에어컨) 프로모션 구색 기획을 담당하고 있습니다.',
+          '매장 VMD 진열 가이드 수립과 제휴 카드·사은품 판촉 캠페인 운영을 맡고 있습니다.',
+          '마케팅 이벤트 지원해요.'
         ],
         2: [
-          '시즌별 주력 모델 선정 및 판촉 프로모션 기획 35%, 제조사(LG전자) 및 제휴사 조건 협의·발주 25%, 전국 매장 VMD 진열 가이드 배포 및 이행 점검 20%, 캠페인 종료 후 ROI 및 사은품 정산 20%입니다.',
-          '매월 초 신모델 런칭에 맞춰 매장 진열 매뉴얼을 제작하고, 사은품 재고 및 정산 내역을 엑셀로 관리합니다.'
+          '시즌별 주력 모델 선정 및 프로모션 기획(BI/PPT) 35%, 제조사(LG전자) 조건 협의 및 발주(ERP) 25%, 전국 매장 VMD 진열 가이드 배포·점검 20%, 사은품 정산 및 ROI 분석(엑셀) 20%입니다.',
+          'ERP와 엑셀로 사은품 발주와 정산을 관리하고, 파워포인트로 매월 매장 진열 가이드를 만들어 배포합니다.'
         ],
         3: [
-          'LG전자 한국영업본부, 본사 영업기획팀, 물류팀과 긴밀히 협업합니다. 전국 매장의 진열 이행 사진을 메신저/이메일로 받아 일일이 육안 검수하고, 사은품 정산을 수기로 대조하는 작업이 매우 비효율적입니다.',
-          '프로모션 효과(ROI)를 실시간으로 보기 어려워 캠페인 종료 후 2주 뒤에야 수작업으로 성과를 집계합니다.'
+          'LG전자 한국영업본부, 영업기획팀, 물류팀과 협업합니다. 전국 매장 진열 사진을 메신저로 받아 수작업으로 일일이 검수하고 사은품 정산을 엑셀 취합하는 게 가장 반복적입니다.',
+          '프로모션 재고 소진 현황이 실시간 파악되지 않아 소통 지연과 정산 오류가 자주 발생합니다.'
         ],
         4: [
-          '트렌드 변화에 맞춘 가전 구독 번들 기획과 고객 친화적 프로모션 설계가 강점입니다. 향후 옴니채널(O2O) 마케팅 리더나 신사업/구독 비즈니스 총괄 PM으로 성장하고 싶습니다.',
-          '데이터 기반의 퍼포먼스 마케팅과 상품 전략을 결합한 시니어 MD 팀장을 목표로 하고 있습니다.'
+          '트렌드에 맞춘 가전 구독 번들 기획이 강점입니다. 향후 옴니채널(O2O) 마케팅 리더나 구독 신사업 총괄 MD 전문가로 성장하고 싶습니다.',
+          '데이터와 AI를 접목한 퍼포먼스 마케팅 및 DX 기반 상품기획 리더를 목표로 하고 있습니다.'
         ]
       },
       '본사 인사/경영지원': {
         1: [
-          '본사 인사기획팀에서 현장 매니저 및 본사 직군의 직무체계 정비, 평가/보상 제도 운영, 인력 계획 수립을 담당하고 있습니다.',
-          '전국 매장 인력 채용·배치 운영과 HR 데이터 분석, 임직원 교육(HRD) 기획을 맡고 있습니다.'
+          '본사 인사기획팀에서 현장 매니저 및 본사 직군의 직무체계 정비, 평가/보상 제도 운영, 적정 인력 계획을 담당하고 있습니다.',
+          '전국 매장 인력 채용·배치 운영과 HR 데이터 분석, 임직원 교육(HRD) 기획을 맡고 있습니다.',
+          '인사 전반적 지원 업무요.'
         ],
         2: [
-          '정기 인사평가·승진 제도 운영 및 결과 분석(HRIS/엑셀) 35%, 전사 인력 T/O 및 매장별 적정 인원 배치 분석 25%, 직무기술서·역량모델 정비 및 교육과정 연계 25%, 현업 HR 제도 문의 대응 15%입니다.',
-          '분기별 인건비·생산성 지표 분석과 현장 지점장 대상 인사제도 설명회 운영 비중이 높습니다.'
+          '정기 인사평가·승진 제도 운영(HR시스템/엑셀) 35%, 전사 T/O 및 매장별 적정 인원 생산성 분석(ERP/엑셀) 25%, 직무기술서·CDP 체계 정비(PPT/노션) 25%, 현업 HR 문의 대응 15%입니다.',
+          'HR시스템과 엑셀로 평가 운영과 인력 현황을 관리하고, 직무분석 및 교육 기획 보고서를 작성합니다.'
         ],
         3: [
-          '전국 권역 영업담당, 재경팀(인건비 예산), 노무/총무팀과 협업합니다. 현장 직원들의 직무기술서 응답 수준이 너무 낮고 양식이 제각각이라 취합·정제하는 데 몇 주씩 걸리는 것이 가장 큰 Pain Point입니다.',
-          'HRIS와 매장 매출 실적 데이터가 분리되어 있어 인당 생산성 분석 시 매번 수작업으로 데이터를 병합해야 합니다.'
+          '전국 권역 영업담당, 재경팀, 노무팀과 협업합니다. 현장 직원들의 직무기술서 응답 수준이 낮아 수작업으로 취합·정제하는 반복 업무가 가장 큰 Pain Point입니다.',
+          'HR시스템과 매출 데이터가 분리되어 엑셀 수작업 병합에 시간이 오래 걸리고, 채용/배치 승인 절차가 지연됩니다.'
         ],
         4: [
-          '현장 영업 구조에 대한 높은 이해도를 바탕으로 실효성 있는 제도를 설계하는 것이 강점입니다. 향후 HR 애널리틱스 전문가(People Analytics)나 HRBP 리더, 인사기획 팀장으로 성장하고 싶습니다.',
-          'AI 기반 직무·경력관리(CDP) 체계를 구축해 조직개발(OD) 전문가로 커리어를 발전시키고 싶습니다.'
+          '현장 영업 구조에 대한 이해를 바탕으로 실효성 있는 제도를 설계하는 게 강점입니다. 향후 데이터·AI 기반 People Analytics(DX) 전문가나 HRBP 리더로 성장하고 싶습니다.',
+          '전사 조직개발(OD) 컨설팅 전문가 또는 인사기획 팀장/관리자로 도약하고 싶습니다.'
         ]
       }
     };
 
-    // Initial 5 realistic sample records for Admin Master DB
+    /* --- Initial 5 Sample Records (with realistic Transcripts for Export) --- */
     const INITIAL_SAMPLE_DB = [
       {
         id: 'HP-2026-001',
@@ -681,27 +802,27 @@
         jobSummary: 'LG베스트샵 거점 매장에서 혼수·입주 및 일반 고객을 대상으로 프리미엄 가전(오브제컬렉션 등)과 가전구독(케어십) 맞춤형 컨설팅을 제공하고, 계약 체결부터 배송·설치 사후관리 및 매장 진열·마감 정산까지 수행하는 핵심 현장 영업 직무입니다.',
         tasks: [
           { name: '가전·구독 고객 맞춤 상담 및 견적/계약 체결', detail: '고객 라이프스타일 진단, 패키지 업셀링, POS/CRM 계약 등록', weight: 50, cycle: '일간', system: 'POS, CRM' },
-          { name: '혼수·입주 가망고객 해피콜 및 사후관리(CRM)', detail: '상담 이력 기반 재방문 유도, 설치 완료 해피콜 및 추가 제안', weight: 20, cycle: '주간', system: 'CRM, 알림톡' },
+          { name: '혼수·입주 가망고객 해피콜 및 사후관리(CRM)', detail: '상담 이력 기반 재방문 유도, 설치 완료 해피콜 및 추가 제안', weight: 20, cycle: '주간', system: 'CRM' },
           { name: '일일 마감 정산 및 제휴/카드 프로모션 대사', detail: '복합 할인·캐시백 조건 검증 및 일일 매출 마감 보고', weight: 18, cycle: '일간', system: 'ERP, 엑셀' },
           { name: '매장 VMD 진열 관리 및 전시/창고 재고 실사', detail: '신제품 진열 세팅, ESL 가격표 점검, 재고 불일치 확인', weight: 12, cycle: '주간', system: 'ERP, ESL' }
         ],
         competencies: ['가전 제품·구독 전문지식', '고객 니즈 진단 및 업셀링', '프로모션/금융 조건 설계', 'CRM 단골고객 관리'],
-        tools: ['LG베스트샵 POS', '고객 CRM', '사내 ERP', '엑셀 견적표'],
+        tools: ['POS', 'CRM', 'ERP', '엑셀'],
         collaborators: ['물류/설치배송팀', '본사 영업기획팀', '지점장 및 동료 매니저'],
         asIsText: '매장 고객 응대 및 가전 판매, 진열 관리, 재고 확인, 일일 마감 보고 업무 수행.',
         asIsScore: 31,
         toBeScore: 94,
         improvementPoints: ['단순 "가전 판매"를 상담·구독·CRM·정산 4대 과업으로 세분화', '월간 업무 비중(100%) 및 사용 시스템(POS/CRM/ERP) 명시', '복합 할인 수기 계산 병목 구간 구체적 도출'],
         painPoints: ['매월 변경되는 카드사·제휴 복합 할인 조건을 엑셀로 수기 재계산하는 시간 소요', '물류 설치 일정 지연 시 POS 미연동으로 전화 확인 필요'],
-        painPointKeyword: '수기 정산/할인계산',
+        painPointKeyword: '수작업/엑셀정산',
         automationPotential: '높음',
-        bprInsight: 'POS 내 프로모션/제휴카드 자동 견적 시뮬레이터 도입 및 물류 설치 현황 실시간 API 연동 시 매니저당 주 4시간 이상의 영업 외 행정시간 절감 가능.',
+        bprInsight: 'POS 내 프로모션/제휴카드 자동 견적 시뮬레이터 도입 및 물류 설치 현황 실시간 연동 시 매니저당 주 4시간 이상의 영업 외 행정시간 절감 가능.',
         cdpTracks: [
           {
             trackName: 'Track A. 현장 영업 리더 / 거점 지점장 트랙',
             targetRole: '부지점장 → 대형 거점 지점장',
             horizon: '3~5년 목표',
-            steps: ['1단계(1년): 구독/패키지 영업 Top Performer 달성 및 후배 OJT 멘토링', '2단계(2~3년): 부지점장(파트장) 보임, 매장 손익·재고·VOC 관리 경험', '3단계(4~5년): 중대형 거점 LG베스트샵 지점장 발령 및 상권 총괄'],
+            steps: ['1단계(1년): 구독/패키지 영업 Top Performer 달성 및 후배 OJT 멘토링', '2단계(2~3년): 부지점장 보임, 매장 손익·재고·VOC 관리 경험', '3단계(4~5년): 중대형 거점 LG베스트샵 지점장 발령 및 상권 총괄'],
             competencyGaps: ['지점 손익(P&L) 및 마진 관리', '팀원 영업 코칭 및 갈등 관리', '고난도 고객 VOC 대응'],
             learningKeywords: ['리테일 손익관리', '코칭 리더십', '상권 분석 실무'],
             actionItems: ['지점 주간 손익 회의 참관 및 분석 리포트 보조', '사내 지점장 후보군(Pre-SM) 교육과정 지원']
@@ -710,11 +831,21 @@
             trackName: 'Track B. 본사 영업기획 / CRM 스태프 전환 트랙',
             targetRole: '본사 영업기획 또는 CRM 마케팅 담당',
             horizon: '2~4년 목표',
-            steps: ['1단계(1년): 현장 프로모션 개선 제안 및 우수사례 TF 참여', '2단계(2년): 사내 공모(Job Posting)를 통한 본사 영업지원/CRM 파트 이동', '3단계(3~4년): 전사 프로모션 설계 및 고객 데이터 기반 영업기획 전문가'],
+            steps: ['1단계(1년): 현장 프로모션 개선 제안 및 우수사례 TF 참여', '2단계(2년): 사내 공모를 통한 본사 영업지원/CRM 파트 이동', '3단계(3~4년): 전사 프로모션 설계 및 고객 데이터 기반 영업기획 전문가'],
             competencyGaps: ['데이터 분석(Excel 고급/BI)', '기획서·보고서 구조화 작성', '전사 관점 손익 시뮬레이션'],
             learningKeywords: ['리테일 데이터 분석', 'Power BI 기초', '전략적 보고서 작성'],
-            actionItems: ['본사-현장 프로모션 개선 협의체 패널 지원', '사내 데이터 리터러시(Excel/BI) 자격 과정 이수']
+            actionItems: ['본사-현장 프로모션 개선 협의체 패널 지원', '사내 데이터 리터러시 자격 과정 이수']
           }
+        ],
+        transcript: [
+          { role: 'ai', text: '안녕하세요, 박지훈 매니저님! 보내주신 기존 초안을 확인했습니다. 현재 담당하시는 주요 품목과 역할을 구체적으로 말씀해 주시겠어요?' },
+          { role: 'user', text: '강남본점에서 대형가전과 가전구독(케어십) 상담 및 판매를 담당하는 5년차 선임 매니저입니다.' },
+          { role: 'ai', text: '핵심 과업별 월간 비중(%)과 주로 사용하시는 시스템/도구를 알려주시겠어요?' },
+          { role: 'user', text: 'POS/CRM 상담 및 계약 50%, 혼수/입주 해피콜 20%, 엑셀/ERP 일일 마감 정산 18%, 진열/재고 실사 12%입니다.' },
+          { role: 'ai', text: '주요 협업 부서와 업무상 가장 비효율적인 Pain Point는 무엇인가요?' },
+          { role: 'user', text: '물류팀과 본사 영업기획팀과 협업합니다. 매달 바뀌는 카드 할인 조건을 엑셀로 수기 계산하는 게 가장 비효율적입니다.' },
+          { role: 'ai', text: '본인의 강점과 향후 3~5년 내 희망 커리어 방향을 말씀해 주세요.' },
+          { role: 'user', text: '패키지 업셀링이 강점이며, 대형 거점 지점장이나 본사 영업기획으로 성장하고 싶습니다.' }
         ]
       },
       {
@@ -727,20 +858,20 @@
         jobTitle: 'LG베스트샵 대형 거점 지점 운영 총괄(지점장)',
         jobSummary: '대형 거점 매장의 매출·손익 목표 달성, 소속 매니저(10~15명)의 영업 역량 코칭 및 근태 관리, 지역 상권 입주·제휴 영업 개척, 고난도 VIP 고객 VOC 해결을 총괄하는 현장 경영자 직무입니다.',
         tasks: [
-          { name: '지점 일/주/월간 매출·마진 실적 및 손익 관리', detail: '카테고리별(구독/대형/IT) 목표 진도 점검 및 판촉 전략 실행', weight: 35, cycle: '일간', system: 'ERP, 사내 BI' },
-          { name: '소속 매니저 1:1 영업 코칭 및 인력/근태 운영', detail: '저성과자 롤플레잉 코칭, 교대근무 스케줄링 및 동기부여', weight: 30, cycle: '주간', system: 'HRIS, 그룹웨어' },
+          { name: '지점 일/주/월간 매출·마진 실적 및 손익 관리', detail: '카테고리별(구독/대형/IT) 목표 진도 점검 및 판촉 전략 실행', weight: 35, cycle: '일간', system: 'ERP, BI' },
+          { name: '소속 매니저 1:1 영업 코칭 및 인력/근태 운영', detail: '저성과자 롤플레잉 코칭, 교대근무 스케줄링 및 동기부여', weight: 30, cycle: '주간', system: 'HR시스템' },
           { name: 'VIP 고객 응대 및 고난도 클레임(VOC) 해결', detail: '설치·배송·환불 관련 에스컬레이션 이슈 조기 종결', weight: 20, cycle: '수시', system: 'VOC 시스템' },
           { name: '지역 상권 분석 및 입주 박람회/B2B 제휴 영업', detail: '신규 아파트 입주자협의회 제휴 및 지역 마케팅 실행', weight: 15, cycle: '월간', system: 'CRM, 엑셀' }
         ],
         competencies: ['매장 손익(P&L) 경영', '세일즈 코칭 및 조직관리', '지역 상권·입주 제휴 영업', '위기 및 VOC 해결력'],
-        tools: ['사내 ERP/BI', 'HRIS 근태관리', 'VOC 통합시스템', '엑셀'],
+        tools: ['ERP', 'BI', 'HR시스템', '엑셀'],
         collaborators: ['권역 영업담당', '본사 인사기획팀', '본사 마케팅/시설팀'],
         asIsText: '지점 매출 관리, 직원 근태 및 교육, 고객 클레임 처리, 본사 지시사항 전달.',
         asIsScore: 34,
         toBeScore: 92,
         improvementPoints: ['관리자 핵심 역할인 손익·코칭·VOC·제휴영업 비중 정량화', '본사 중복 보고로 인한 관리 공백(Pain Point) 식별'],
-        painPoints: ['본사 유관 부서별 중복 실적 보고 양식을 엑셀로 재가공하는 데 주 5시간 이상 소요', '신규 입사자 초기 정착 교육 자료 분산'],
-        painPointKeyword: '중복 보고/취합',
+        painPoints: ['본사 유관 부서별 중복 실적 보고 양식을 엑셀로 재가공하는 데 주 5시간 이상 소요'],
+        painPointKeyword: '중복보고/취합',
         automationPotential: '중간',
         bprInsight: '본사 부서 간 지점 실적 보고 양식 통합 및 BI 자동 대시보드 전환으로 지점장의 현장 코칭·VIP 영업 시간 확보 필요.',
         cdpTracks: [
@@ -748,20 +879,26 @@
             trackName: 'Track A. 권역(지역) 영업 리더 트랙',
             targetRole: '복수 지점 총괄 → 권역(지역) 담당 팀장',
             horizon: '3~5년 목표',
-            steps: ['1단계(1년): 대형 거점 지점 손익 턴어라운드 및 우수 지점장 입증', '2단계(2~3년): 권역 내 멘토 지점장 및 광역 입주 영업 총괄', '3단계(4~5년): 권역 영업담당 팀장 보임 및 20~30개 매장 경영'],
+            steps: ['1단계(1년): 대형 거점 지점 손익 턴어라운드 입증', '2단계(2~3년): 권역 내 멘토 지점장 및 광역 입주 영업 총괄', '3단계(4~5년): 권역 영업담당 팀장 보임 및 다점포 경영'],
             competencyGaps: ['다점포 포트폴리오 자원 배분', '광역 단위 인력·손익 전략', '경영진 커뮤니케이션'],
             learningKeywords: ['다점포 리테일 경영', '조직 성과관리', '재무제표 심화'],
-            actionItems: ['권역 신임 지점장 멘토링 프로그램 리더 참여', '본사 경영전략 리뷰 세션 발표 경험 축적']
+            actionItems: ['권역 신임 지점장 멘토링 프로그램 리더 참여']
           },
           {
             trackName: 'Track B. 본사 영업전략 / 영업교육 리더 트랙',
             targetRole: '본사 영업교육팀장 또는 영업운영기획 리더',
             horizon: '2~4년 목표',
-            steps: ['1단계(1년): 현장 영업 표준 매뉴얼 및 코칭 커리큘럼 자문 참여', '2단계(2년): 본사 영업교육/영업기획 파트장 보임', '3단계(3~4년): 전사 세일즈 아카데미 및 현장 운영 혁신 총괄'],
+            steps: ['1단계(1년): 현장 영업 표준 매뉴얼 자문 참여', '2단계(2년): 본사 영업교육/영업기획 파트장 보임', '3단계(3~4년): 전사 세일즈 아카데미 총괄'],
             competencyGaps: ['전사 교육체계(HRD) 설계', '전사 단위 정책 기획력', '데이터 기반 성과 검증'],
             learningKeywords: ['세일즈 이네이블먼트', 'HRD 교육 설계', '프로세스 혁신(BPR)'],
             actionItems: ['사내 강사(현장 영업 코칭 과정) 자격 취득 및 강의 수행']
           }
+        ],
+        transcript: [
+          { role: 'ai', text: '안녕하세요, 김태영 지점장님! 현재 맡고 계신 역할과 담당 영역을 소개해 주세요.' },
+          { role: 'user', text: '매니저 12명 규모 분당서현점 지점장으로 매출·손익·인력 코칭을 총괄합니다.' },
+          { role: 'ai', text: '핵심 과업별 비중(%)과 사용 시스템을 알려주세요.' },
+          { role: 'user', text: 'ERP/BI 매출관리 35%, HR시스템 인력코칭 30%, VIP VOC 20%, 입주 제휴영업 15%입니다.' }
         ]
       },
       {
@@ -774,29 +911,29 @@
         jobTitle: '전사 매출·손익 분석 및 프로모션 기획 담당',
         jobSummary: '전국 LG베스트샵 채널의 월간·연간 매출 목표 수립, 판촉 프로모션 손익 시뮬레이션, 경영진 주간 실적 보고 및 지점 영업 효율화 지표 분석을 수행하는 본사 핵심 기획 직무입니다.',
         tasks: [
-          { name: '전사 일/주/월간 매출·손익 실적 마감 및 분석', detail: 'SAP/ERP 로우 데이터 추출, 채널·품목별 손익 차이 분석 및 보고', weight: 40, cycle: '주간', system: 'SAP ERP, 엑셀' },
+          { name: '전사 일/주/월간 매출·손익 실적 마감 및 분석', detail: 'SAP/ERP 로우 데이터 추출, 채널·품목별 손익 차이 분석 및 보고', weight: 40, cycle: '주간', system: 'SAP, 엑셀' },
           { name: '월간 판촉 프로모션 예산 수립 및 손익 시뮬레이션', detail: '제휴 할인·캐시백·구독 혜택 투입 대비 매출/마진 ROI 검증', weight: 30, cycle: '월간', system: '엑셀, Power BI' },
-          { name: '지점별 매출 목표 배분 및 현장 예외 질의 대응', detail: '상권·전년실적 기반 목표 배정 및 프로모션 적용 기준 안내', weight: 20, cycle: '월간', system: '그룹웨어, 메신저' },
-          { name: '월간 경영회의 및 사업계획 전략 보고서 작성', detail: '핵심 영업 이슈 도출 및 임원 보고 장표 제작', weight: 10, cycle: '월간', system: 'PowerPoint' }
+          { name: '지점별 매출 목표 배분 및 현장 예외 질의 대응', detail: '상권·전년실적 기반 목표 배정 및 프로모션 적용 기준 안내', weight: 20, cycle: '월간', system: '그룹웨어' },
+          { name: '월간 경영회의 및 사업계획 전략 보고서 작성', detail: '핵심 영업 이슈 도출 및 임원 보고 장표 제작', weight: 10, cycle: '월간', system: 'PPT' }
         ],
         competencies: ['재무·손익 시뮬레이션', '데이터 추출·분석(SQL/BI)', '리테일 영업전략 기획', '경영진 보고서 구조화'],
-        tools: ['SAP ERP', 'Excel (고급)', 'Power BI', 'PowerPoint'],
+        tools: ['SAP', '엑셀', 'Power BI', 'PPT'],
         collaborators: ['재경팀', '마케팅/MD팀', '전국 권역 영업담당'],
         asIsText: '월간 매출 실적 집계, 엑셀 보고서 작성, 지점별 프로모션 안내 및 정산 지원.',
         asIsScore: 29,
         toBeScore: 95,
         improvementPoints: ['단순 집계 업무와 고부가가치 손익 시뮬레이션 업무 분리', 'SAP 수동 피벗·PPT 업데이트 병목 구간 명확화'],
-        painPoints: ['매주 월요일 SAP 로우 데이터 추출 후 수동 VLOOKUP·피벗 가공에 반나절 이상 소요', '프로모션 예외 문의가 메신저로 집중되어 기획 업무 단절'],
-        painPointKeyword: '수기 정산/할인계산',
+        painPoints: ['매주 월요일 SAP 로우 데이터 추출 후 수동 VLOOKUP·피벗 가공에 반나절 이상 소요'],
+        painPointKeyword: '수작업/보고서반복',
         automationPotential: '높음',
-        bprInsight: 'SAP-Power BI 자동 파이프라인 구축 및 RPA 기반 주간 실적 장표 자동화로 단순 집계 공수 60% 이상 절감 및 전략 기획 집중 유도.',
+        bprInsight: 'SAP-Power BI 자동 파이프라인 구축 및 RPA 기반 주간 실적 장표 자동화로 단순 집계 공수 60% 이상 절감 가능.',
         cdpTracks: [
           {
             trackName: 'Track A. 전사 영업전략 / 경영기획 리더 트랙',
             targetRole: '영업기획 파트장 → 전략기획 팀장',
             horizon: '3~5년 목표',
             steps: ['1단계(1년): 전사 구독·신채널 손익 모델 고도화 리딩', '2단계(2~3년): 영업기획 파트장 보임 및 연간 사업계획 총괄', '3단계(4~5년): 전사 경영기획/영업전략 팀장 도약'],
-            competencyGaps: ['중장기 사업 포트폴리오 전략', '이해관계자(제조사/임원) 협상력', '팀 단위 성과관리'],
+            competencyGaps: ['중장기 사업 포트폴리오 전략', '이해관계자 협상력', '팀 단위 성과관리'],
             learningKeywords: ['리테일 경영전략', '사업타당성 분석', '임원 보고 커뮤니케이션'],
             actionItems: ['전사 중장기 사업계획 수립 TF 핵심 멤버 참여']
           },
@@ -805,10 +942,14 @@
             targetRole: 'Data Analyst → 리테일 BI/DX 추진 리더',
             horizon: '2~4년 목표',
             steps: ['1단계(1년): SQL/Python 기반 실적 분석 자동화 프로토타입 구현', '2단계(2년): 전사 영업 BI 대시보드 구축 프로젝트 PM 수행', '3단계(3~4년): 리테일 DX/데이터 전략 리드 전문가'],
-            competencyGaps: ['SQL/Python 데이터 파이프라인', '예측 모델링(수요/매출 예측)', 'IT 부서 협업 아키텍처 이해'],
+            competencyGaps: ['SQL/Python 데이터 파이프라인', '예측 모델링', 'IT 부서 협업 아키텍처'],
             learningKeywords: ['Python 데이터 자동화', 'SQL 실무', '수요예측 머신러닝 기초'],
             actionItems: ['IT기획팀과 주간 실적 대시보드 자동화 협업 과제 제안']
           }
+        ],
+        transcript: [
+          { role: 'ai', text: '안녕하세요, 이수진 책임님! 현재 본사 영업기획팀에서 맡고 계신 핵심 역할을 말씀해 주세요.' },
+          { role: 'user', text: '전국 베스트샵 매출 목표 배분과 프로모션 손익 분석, 주간 경영보고를 담당합니다.' }
         ]
       },
       {
@@ -822,27 +963,27 @@
         jobSummary: '웨딩·이사·계절가전 시즌에 맞춘 주력 상품 구색과 가전 구독 번들 프로모션을 기획하고, 제조사 협의·매장 VMD 진열 가이드 배포·사은품 정산 및 캠페인 ROI 분석을 담당하는 직무입니다.',
         tasks: [
           { name: '시즌별 주력 상품 구색 및 구독 번들 프로모션 기획', detail: '판매 트렌드 분석 기반 웨딩/계절가전 프로모션 패키지 구성', weight: 35, cycle: '월간', system: 'BI, 엑셀, PPT' },
-          { name: '제조사(LG전자) 및 제휴사 조건 협의·발주 관리', detail: '판촉 지원금 협의, 사은품 소싱 및 매장별 물량 배정', weight: 25, cycle: '주간', system: 'ERP, 이메일' },
-          { name: '전국 매장 VMD 진열 가이드 제작 및 이행 점검', detail: '신제품 존 연출 매뉴얼 배포 및 매장 진열 사진 검수', weight: 20, cycle: '월간', system: '그룹웨어, 메신저' },
+          { name: '제조사(LG전자) 및 제휴사 조건 협의·발주 관리', detail: '판촉 지원금 협의, 사은품 소싱 및 매장별 물량 배정', weight: 25, cycle: '주간', system: 'ERP' },
+          { name: '전국 매장 VMD 진열 가이드 제작 및 이행 점검', detail: '신제품 존 연출 매뉴얼 배포 및 매장 진열 사진 검수', weight: 20, cycle: '월간', system: '그룹웨어' },
           { name: '캠페인 종료 후 사은품 정산 및 프로모션 ROI 분석', detail: '지점별 사은품 지급 대조 및 캠페인 효율 리포트 작성', weight: 20, cycle: '월간', system: 'ERP, 엑셀' }
         ],
         competencies: ['리테일 상품기획(MD)', '제조사·제휴사 협상력', 'VMD 및 옴니채널 마케팅', '캠페인 ROI 데이터 분석'],
-        tools: ['사내 ERP', 'PowerPoint', '엑셀', '사내 BI'],
+        tools: ['ERP', 'PPT', '엑셀', 'BI'],
         collaborators: ['LG전자 한국영업본부', '본사 영업기획팀', '물류/구매팀'],
         asIsText: '가전 신제품 진열 가이드 배포, 시즌 이벤트 기획, 판촉물 발주 및 정산.',
         asIsScore: 36,
         toBeScore: 91,
         improvementPoints: ['단순 이벤트 운영에서 제조사 협상·구독 번들 기획·ROI 분석으로 직무 가치 명확화', '전국 매장 진열 사진 육안 검수 및 사은품 수기 정산 비효율 발굴'],
-        painPoints: ['300여 개 매장의 VMD 진열 이행 사진을 메신저로 받아 일일이 육안 검수하는 데 과도한 시간 소요', '사은품 지급 정산 수기 대조 오류 빈발'],
-        painPointKeyword: '진열/사은품 수기검수',
+        painPoints: ['300여 개 매장의 VMD 진열 이행 사진을 메신저로 받아 일일이 육안 검수하는 데 과도한 시간 소요'],
+        painPointKeyword: '수작업/검수취합',
         automationPotential: '높음',
-        bprInsight: '모바일 앱 기반 VMD 사진 업로드 + AI 이미지 자동 검수 도입 및 사은품 바코드/POS 연동 자동 정산 체계 구축 권장.',
+        bprInsight: '모바일 앱 기반 VMD 사진 업로드 + AI 이미지 자동 검수 도입 및 사은품 POS 연동 자동 정산 체계 구축 권장.',
         cdpTracks: [
           {
             trackName: 'Track A. 시니어 MD / 구독 신사업 총괄 트랙',
             targetRole: '주력 카테고리 시니어 MD → 상품기획/구독사업 파트장',
             horizon: '3~5년 목표',
-            steps: ['1단계(1년): 대형가전·구독 핵심 카테고리 단독 소싱 및 손익 책임', '2단계(2~3년): 신사업(가전구독·케어 서비스) 패키지 총괄 PM', '3단계(4~5년): 상품기획(MD) 팀장 및 전사 구색 전략 리딩'],
+            steps: ['1단계(1년): 대형가전·구독 핵심 카테고리 단독 소싱', '2단계(2~3년): 신사업(가전구독·케어) 패키지 총괄 PM', '3단계(4~5년): 상품기획(MD) 팀장 도약'],
             competencyGaps: ['카테고리 전체 손익(GMROI) 관리', '대규모 제조사 연간 계약 협상', '신규 구독 비즈니스 모델링'],
             learningKeywords: ['리테일 카테고리 매니지먼트', '구독경제 비즈니스 모델', '전략적 협상'],
             actionItems: ['LG전자 신모델 런칭 사전 TF 및 구독 결합상품 기획 주도']
@@ -851,11 +992,15 @@
             trackName: 'Track B. 옴니채널(O2O) 퍼포먼스 마케팅 트랙',
             targetRole: '디지털/O2O 마케팅 담당 → 통합 마케팅 리더',
             horizon: '2~4년 목표',
-            steps: ['1단계(1년): 온라인(LGE.COM) 유입-오프라인 매장 방문 연계 캠페인 기획', '2단계(2년): CRM/디지털 마케팅 파트 전환 및 고객 여정 데이터 분석', '3단계(3~4년): 옴니채널 브랜드·퍼포먼스 마케팅 리더'],
+            steps: ['1단계(1년): 온라인(LGE.COM) 유입-매장 방문 연계 캠페인 기획', '2단계(2년): CRM/디지털 마케팅 파트 전환', '3단계(3~4년): 옴니채널 브랜드·퍼포먼스 마케팅 리더'],
             competencyGaps: ['디지털 광고/GA4 어트리뷰션 분석', 'CRM 세그먼테이션 마케팅', '브랜드 캠페인 통합 기획'],
             learningKeywords: ['O2O 옴니채널 마케팅', 'GA4/CRM 데이터 분석', '그로스 해킹'],
             actionItems: ['온라인 사전예약-베스트샵 픽업 연계 프로모션 파일럿 기획']
           }
+        ],
+        transcript: [
+          { role: 'ai', text: '안녕하세요, 최민서 선임님! 본사 마케팅/MD팀에서 맡고 계신 업무를 소개해 주세요.' },
+          { role: 'user', text: '가전 구독 상품 및 시즌 프로모션 구색 기획과 VMD 진열 가이드를 담당합니다.' }
         ]
       },
       {
@@ -868,20 +1013,20 @@
         jobTitle: '전사 직무체계·평가제도 운영 및 HR 데이터 분석 담당',
         jobSummary: '하이프라자 현장(매장) 및 본사 직군의 인사평가·승진 제도 운영, 적정 인력(T/O) 배치 분석, 직무기술서·CDP 체계 고도화를 통해 조직 생산성과 임직원 성장을 지원하는 인사기획 직무입니다.',
         tasks: [
-          { name: '정기 인사평가·승진 제도 운영 및 결과 분석', detail: '평가 기준 수립, 등급 배분 시뮬레이션 및 조직별 피드백 지원', weight: 35, cycle: '분기/반기', system: 'HRIS, 엑셀' },
-          { name: '전사 인력 T/O 및 매장별 적정 인원 생산성 분석', detail: '매장 매출·내방객 수 대비 인력 효율성 지표 분석 및 배치안 수립', weight: 25, cycle: '월간', system: 'HRIS, ERP, 엑셀' },
-          { name: '직무분석(JD)·역량모델 정비 및 CDP 연계 기획', detail: '전사 직무 DB 구축, 직군별 경력개발경로 설계 및 교육 연계', weight: 25, cycle: '상시/프로젝트', system: 'AI 직무툴, PPT' },
-          { name: '현업 지점장·임직원 HR 제도 문의 및 노무 이슈 대응', detail: '평가·보상·이동 관련 정책 가이드 안내 및 예외 심의 지원', weight: 15, cycle: '수시', system: '그룹웨어, 메신저' }
+          { name: '정기 인사평가·승진 제도 운영 및 결과 분석', detail: '평가 기준 수립, 등급 배분 시뮬레이션 및 조직별 피드백 지원', weight: 35, cycle: '분기/반기', system: 'HR시스템, 엑셀' },
+          { name: '전사 인력 T/O 및 매장별 적정 인원 생산성 분석', detail: '매장 매출·내방객 수 대비 인력 효율성 지표 분석 및 배치안 수립', weight: 25, cycle: '월간', system: 'HR시스템, ERP, 엑셀' },
+          { name: '직무분석(JD)·역량모델 정비 및 CDP 연계 기획', detail: '전사 직무 DB 구축, 직군별 경력개발경로 설계 및 교육 연계', weight: 25, cycle: '프로젝트', system: 'PPT, 노션' },
+          { name: '현업 지점장·임직원 HR 제도 문의 및 노무 이슈 대응', detail: '평가·보상·이동 관련 정책 가이드 안내 및 예외 심의 지원', weight: 15, cycle: '수시', system: '그룹웨어' }
         ],
         competencies: ['평가·보상 및 직무체계 설계', 'People Analytics(HR 데이터 분석)', '현장 영업조직 이해도', '노동법·인사 규정 해석'],
-        tools: ['사내 HRIS', 'Excel (고급)', 'PowerPoint', 'AI 직무분석 툴'],
+        tools: ['HR시스템', '엑셀', 'PPT', '노션'],
         collaborators: ['전국 권역 영업담당', '재경팀(인건비 예산)', '교육(HRD)/노무팀'],
         asIsText: '매장 인력 채용 지원, 인사 데이터 관리, 평가 시즌 안내 및 교육 행정 처리.',
         asIsScore: 33,
         toBeScore: 96,
         improvementPoints: ['단순 인사 행정에서 전략적 인력 생산성 분석 및 직무/CDP 설계로 역할 재정의', '저품질 직무기술서 수기 취합 및 HRIS-매출 데이터 분리 병목 구체화'],
-        painPoints: ['현장 임직원의 직무기술서 응답 품질이 낮아 수기 정제에 수주 소요', 'HRIS 인력 데이터와 ERP 매출 데이터가 분리되어 인당 생산성 분석 시 수작업 병합 필요'],
-        painPointKeyword: '데이터 수기병합/정제',
+        painPoints: ['현장 임직원의 직무기술서 응답 품질이 낮아 수기 정제에 수주 소요', 'HR시스템과 ERP 매출 데이터가 분리되어 수작업 병합 필요'],
+        painPointKeyword: '데이터 취합/정제',
         automationPotential: '중간',
         bprInsight: '대화형 AI 직무분석 플랫폼 전사 확산으로 직무 DB 수집·정제 자동화 및 HRIS-ERP 인당 생산성 대시보드 연동 추진 권장.',
         cdpTracks: [
@@ -889,7 +1034,7 @@
             trackName: 'Track A. 전략적 인사기획 / HRBP 리더 트랙',
             targetRole: '인사기획 파트장 → HRBP / 인사팀장',
             horizon: '3~5년 목표',
-            steps: ['1단계(1년): AI 기반 전사 직무 DB 및 CDP 체계 파일럿 성공적 안착', '2단계(2~3년): 권역/사업부 전담 HRBP 수행 및 보상·평가 체계 고도화', '3단계(4~5년): 인사기획 팀장 및 경영진 HR 전략 파트너 도약'],
+            steps: ['1단계(1년): AI 기반 전사 직무 DB 및 CDP 체계 파일럿 안착', '2단계(2~3년): 권역/사업부 전담 HRBP 수행', '3단계(4~5년): 인사기획 팀장 및 경영진 HR 전략 파트너 도약'],
             competencyGaps: ['보상·인센티브(영업수당) 정교화', '노사관계 및 조직변화관리', '경영전략 연계 인력계획'],
             learningKeywords: ['리테일 영업 보상설계', '전략적 HRBP', '조직개발(OD)'],
             actionItems: ['영업기획팀과 협업하여 매장 인센티브-평가 연계 개선안 도출']
@@ -898,11 +1043,15 @@
             trackName: 'Track B. People Analytics / HR Tech 전문가 트랙',
             targetRole: 'HR 데이터 분석가 → People Analytics & HR DX 리드',
             horizon: '2~4년 목표',
-            steps: ['1단계(1년): 매장별 인당 생산성·이직률 예측 대시보드 구축', '2단계(2년): AI 직무·역량 매칭 및 HRIS 자동화 프로젝트 리딩', '3단계(3~4년): 데이터 기반 전사 인재경영(People Analytics) 전문가'],
-            competencyGaps: ['통계/Python 기반 이직·성과 예측', 'HRIS 시스템 아키텍처 이해', '생성형 AI 프롬프트/워크플로우 설계'],
+            steps: ['1단계(1년): 매장별 인당 생산성·이직률 예측 대시보드 구축', '2단계(2년): AI 직무·역량 매칭 및 HRIS 자동화 프로젝트 리딩', '3단계(3~4년): 데이터 기반 전사 인재경영 전문가'],
+            competencyGaps: ['통계/Python 기반 이직·성과 예측', 'HRIS 시스템 아키텍처 이해', '생성형 AI 워크플로우 설계'],
             learningKeywords: ['People Analytics 실무', 'HR Tech & AI', '데이터 시각화(BI)'],
             actionItems: ['HRIS-ERP 통합 인력 생산성 리포트 자동화 PoC 수행']
           }
+        ],
+        transcript: [
+          { role: 'ai', text: '안녕하세요, 정현우 선임님! 본사 인사기획팀에서 담당하시는 핵심 역할을 알려주세요.' },
+          { role: 'user', text: '직무체계 정비, 평가/보상 제도 운영, 매장 적정 인력 계획을 담당하고 있습니다.' }
         ]
       }
     ];
@@ -912,29 +1061,33 @@
        ========================================================================= */
     const state = {
       mode: 'employee', // 'employee' | 'admin'
+      isAdminAuthenticated: false,
+      engineMode: 'offline', // 'offline' | 'gemini'
+      geminiApiKey: '',
       startType: 'new', // 'new' | 'draft'
       selectedJobGroup: '매장 영업/매니저',
       employeeName: '',
       tenure: '',
       draftText: '',
       currentStep: 1, // 1..5
+      clarifiedSteps: {}, // Track if a step already asked a clarification follow-up (max 1 per step)
+      detectedTools: new Set(),
       isSending: false,
       chatHistory: [], // { role: 'ai'|'user', text: string, step: number }
-      userAnswers: {}, // { 1: '...', 2: '...', 3: '...', 4: '...' }
+      userAnswers: { 1: [], 2: [], 3: [], 4: [] },
       currentResult: null,
-      resultTab: 'jd', // 'jd' | 'compare' | 'cdp'
+      activePanelRecordId: null,
+      resultTab: 'jd',
       db: [],
-      charts: {
-        jobGroups: null,
-        automation: null
-      }
+      charts: { jobGroups: null, automation: null }
     };
 
     /* =========================================================================
-       3. INITIALIZATION & LOCAL STORAGE
+       3. INITIALIZATION & STORAGE
        ========================================================================= */
     function initApp() {
       loadDB();
+      loadEngineSettings();
       renderJobGroupCards();
       updateNavDbCount();
       lucide.createIcons();
@@ -950,19 +1103,13 @@
             return;
           }
         }
-      } catch (e) {
-        console.warn('localStorage load failed, using defaults.', e);
-      }
+      } catch (e) { console.warn('DB load error', e); }
       state.db = JSON.parse(JSON.stringify(INITIAL_SAMPLE_DB));
       saveDB();
     }
 
     function saveDB() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db));
-      } catch (e) {
-        console.warn('localStorage save failed.', e);
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db)); } catch (e) {}
       updateNavDbCount();
     }
 
@@ -972,7 +1119,133 @@
     }
 
     /* =========================================================================
-       4. NAVIGATION & TOAST HELPERS
+       4. ADMIN AUTHENTICATION (MODAL, SHAKE, SESSION STATE, LOGOUT)
+       ========================================================================= */
+    function requestAdminMode() {
+      if (state.isAdminAuthenticated) {
+        switchMode('admin');
+      } else {
+        openAdminAuthModal();
+      }
+    }
+
+    function openAdminAuthModal() {
+      const modal = document.getElementById('admin-auth-modal');
+      const input = document.getElementById('admin-pw-input');
+      const err = document.getElementById('admin-pw-error');
+      err.classList.add('hidden');
+      input.value = '';
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function closeAdminAuthModal() {
+      document.getElementById('admin-auth-modal').classList.add('hidden');
+    }
+
+    function submitAdminPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-pw-input');
+      const card = document.getElementById('admin-auth-card');
+      const err = document.getElementById('admin-pw-error');
+
+      if (input.value === ADMIN_PASSWORD) {
+        state.isAdminAuthenticated = true;
+        closeAdminAuthModal();
+        updateAdminLockIcon();
+        switchMode('admin');
+        showToast('관리자 인증이 완료되었습니다.');
+      } else {
+        err.classList.remove('hidden');
+        card.classList.remove('animate-shake');
+        void card.offsetWidth; // trigger reflow
+        card.classList.add('animate-shake');
+        input.select();
+      }
+    }
+
+    function logoutAdmin() {
+      state.isAdminAuthenticated = false;
+      updateAdminLockIcon();
+      switchMode('employee');
+      showToast('관리자 페이지가 잠금 처리되었습니다.', 'info');
+    }
+
+    function updateAdminLockIcon() {
+      const iconEl = document.getElementById('nav-admin-lock-icon');
+      if (!iconEl) return;
+      iconEl.setAttribute('data-lucide', state.isAdminAuthenticated ? 'unlock' : 'lock');
+      lucide.createIcons();
+    }
+
+    /* =========================================================================
+       5. OPTIONAL AI ENGINE SETTINGS (OFFLINE DEFAULT vs GEMINI API)
+       ========================================================================= */
+    function loadEngineSettings() {
+      try {
+        const raw = localStorage.getItem(ENGINE_KEY_STORAGE);
+        if (raw) {
+          const cfg = JSON.parse(raw);
+          state.engineMode = cfg.engineMode || 'offline';
+          state.geminiApiKey = cfg.geminiApiKey || '';
+        }
+      } catch (e) {}
+      updateEngineBadge();
+    }
+
+    function openEngineModal() {
+      document.getElementById('radio-engine-offline').checked = state.engineMode === 'offline';
+      document.getElementById('radio-engine-gemini').checked = state.engineMode === 'gemini';
+      document.getElementById('gemini-key-input').value = state.geminiApiKey;
+      toggleApiKeyField();
+      document.getElementById('engine-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEngineModal() {
+      document.getElementById('engine-modal').classList.add('hidden');
+    }
+
+    function toggleApiKeyField() {
+      const isGemini = document.getElementById('radio-engine-gemini').checked;
+      document.getElementById('api-key-input-box').classList.toggle('hidden', !isGemini);
+    }
+
+    function saveEngineSettings() {
+      const isGemini = document.getElementById('radio-engine-gemini').checked;
+      const keyVal = document.getElementById('gemini-key-input').value.trim();
+      if (isGemini && !keyVal) {
+        showToast('Gemini LLM 모드를 사용하려면 API 키를 입력해 주세요.', 'error');
+        return;
+      }
+      state.engineMode = isGemini ? 'gemini' : 'offline';
+      state.geminiApiKey = keyVal;
+      try {
+        localStorage.setItem(ENGINE_KEY_STORAGE, JSON.stringify({
+          engineMode: state.engineMode,
+          geminiApiKey: state.geminiApiKey
+        }));
+      } catch (e) {}
+      updateEngineBadge();
+      closeEngineModal();
+      showToast(isGemini ? '실시간 Gemini LLM 모드로 전환되었습니다.' : '내장 지능형 엔진(오프라인) 모드로 설정되었습니다.', 'info');
+    }
+
+    function updateEngineBadge() {
+      const dot = document.getElementById('engine-status-dot');
+      const label = document.getElementById('engine-status-label');
+      if (state.engineMode === 'gemini' && state.geminiApiKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-indigo-500';
+        label.textContent = 'Gemini LLM 연동';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = '내장 지능형 엔진';
+      }
+    }
+
+    /* =========================================================================
+       6. NAVIGATION & UTILITY HELPERS
        ========================================================================= */
     function switchMode(mode) {
       state.mode = mode;
@@ -984,13 +1257,13 @@
       if (mode === 'employee') {
         empSec.classList.remove('hidden');
         admSec.classList.add('hidden');
-        empBtn.className = 'flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-lgred shadow-sm';
-        admBtn.className = 'flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-charcoal';
+        empBtn.className = 'flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-lgred shadow-sm';
+        admBtn.className = 'flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-charcoal';
       } else {
         empSec.classList.add('hidden');
         admSec.classList.remove('hidden');
-        admBtn.className = 'flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-lgred shadow-sm';
-        empBtn.className = 'flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-charcoal';
+        admBtn.className = 'flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-lgred shadow-sm';
+        empBtn.className = 'flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-charcoal';
         renderAdminDashboard();
       }
       lucide.createIcons();
@@ -1000,17 +1273,11 @@
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      const colors = type === 'error'
-        ? 'bg-red-600 text-white'
-        : type === 'info'
-          ? 'bg-charcoal text-white'
-          : 'bg-emerald-600 text-white';
-
+      const colors = type === 'error' ? 'bg-red-600 text-white' : type === 'info' ? 'bg-charcoal text-white' : 'bg-emerald-600 text-white';
       toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold animate-fade-in ${colors}`;
       toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
       container.appendChild(toast);
       lucide.createIcons();
-
       setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transition = 'opacity 0.3s ease';
@@ -1020,16 +1287,11 @@
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     /* =========================================================================
-       5. EMPLOYEE SETUP SCREEN LOGIC
+       7. EMPLOYEE SETUP SCREEN
        ========================================================================= */
     function renderJobGroupCards() {
       const container = document.getElementById('job-group-cards');
@@ -1037,15 +1299,9 @@
         const selected = state.selectedJobGroup === g.id;
         return `
           <button type="button" onclick="selectJobGroup('${g.id}')"
-            class="text-left p-3.5 rounded-xl border-2 transition-all flex flex-col gap-2 ${
-              selected
-                ? 'border-lgred bg-lgred-light/50 shadow-sm'
-                : 'border-slate-200 bg-white hover:border-slate-300'
-            }">
+            class="text-left p-3.5 rounded-xl border-2 transition-all flex flex-col gap-2 ${selected ? 'border-lgred bg-lgred-light/50 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}">
             <div class="flex items-center justify-between">
-              <div class="w-8 h-8 rounded-lg flex items-center justify-center ${
-                selected ? 'bg-lgred text-white' : 'bg-slate-100 text-slate-600'
-              }">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center ${selected ? 'bg-lgred text-white' : 'bg-slate-100 text-slate-600'}">
                 <i data-lucide="${g.icon}" class="w-4 h-4"></i>
               </div>
               ${selected ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-lgred"></i>' : ''}
@@ -1089,8 +1345,7 @@
     }
 
     function loadSampleDraft() {
-      const sample = SAMPLE_DRAFTS[state.selectedJobGroup] || SAMPLE_DRAFTS['매장 영업/매니저'];
-      document.getElementById('draft-textarea').value = sample;
+      document.getElementById('draft-textarea').value = SAMPLE_DRAFTS[state.selectedJobGroup] || SAMPLE_DRAFTS['매장 영업/매니저'];
       showToast(`[${state.selectedJobGroup}] 부실한 기존 초안 샘플을 불러왔습니다.`, 'info');
     }
 
@@ -1101,7 +1356,7 @@
       reader.onload = (e) => {
         const content = String(e.target?.result || '').trim();
         if (content) {
-          document.getElementById('draft-textarea').value = content.slice(0, 2000);
+          document.getElementById('draft-textarea').value = content.slice(0, 2500);
           showToast(`"${file.name}" 파일 내용을 불러왔습니다.`);
         }
       };
@@ -1111,8 +1366,10 @@
 
     function resetToSetup() {
       state.currentStep = 1;
+      state.clarifiedSteps = {};
+      state.detectedTools = new Set();
       state.chatHistory = [];
-      state.userAnswers = {};
+      state.userAnswers = { 1: [], 2: [], 3: [], 4: [] };
       state.currentResult = null;
       state.isSending = false;
 
@@ -1123,8 +1380,49 @@
     }
 
     /* =========================================================================
-       6. AI 5-STEP INTERVIEW ENGINE (GEMINI API + ROBUST FALLBACK)
+       8. INTELLIGENT OFFLINE BRANCHING ENGINE (MULTI-SCENARIO) + OPTIONAL LLM
        ========================================================================= */
+    const TOOL_PATTERNS = [
+      { regex: /pos|포스/i, label: 'POS' },
+      { regex: /erp/i, label: 'ERP' },
+      { regex: /sap/i, label: 'SAP' },
+      { regex: /엑셀|excel/i, label: '엑셀' },
+      { regex: /crm/i, label: 'CRM' },
+      { regex: /파워포인트|ppt/i, label: 'PPT' },
+      { regex: /슬랙|slack/i, label: '슬랙' },
+      { regex: /노션|notion/i, label: '노션' },
+      { regex: /sql/i, label: 'SQL' },
+      { regex: /파이썬|python/i, label: '파이썬' },
+      { regex: /hr시스템|hris|인사시스템/i, label: 'HR시스템' },
+      { regex: /power\s*bi|bi/i, label: 'Power BI' },
+      { regex: /esl/i, label: 'ESL' },
+      { regex: /voc/i, label: 'VOC 시스템' },
+      { regex: /그룹웨어|메신저/i, label: '그룹웨어/메신저' }
+    ];
+
+    function extractToolsFromText(text) {
+      const found = [];
+      TOOL_PATTERNS.forEach(p => {
+        if (p.regex.test(text)) {
+          found.push(p.label);
+          state.detectedTools.add(p.label);
+        }
+      });
+      return found;
+    }
+
+    function isAbstractOrShort(text) {
+      const clean = text.trim();
+      if (clean.length < 20) return true;
+      const abstractWords = ['그냥', '전반적', '관리해요', '지원해요', '업무요', '대충', '여러가지', '다 합니다'];
+      const hasAbstract = abstractWords.some(w => clean.includes(w));
+      return hasAbstract && clean.length < 36;
+    }
+
+    function hasWeightMention(text) {
+      return /%|퍼센트|비중|시간|절반|할애|주로/.test(text);
+    }
+
     async function startInterview() {
       const nameInput = document.getElementById('emp-name').value.trim();
       const tenureInput = document.getElementById('emp-tenure').value.trim();
@@ -1140,16 +1438,18 @@
       state.tenure = tenureInput || '경력 미입력';
       state.draftText = state.startType === 'draft' ? draftInput : '';
       state.currentStep = 1;
+      state.clarifiedSteps = {};
+      state.detectedTools = new Set();
       state.chatHistory = [];
-      state.userAnswers = {};
+      state.userAnswers = { 1: [], 2: [], 3: [], 4: [] };
       state.isSending = false;
 
-      // Switch view to chat
+      if (state.draftText) extractToolsFromText(state.draftText);
+
       document.getElementById('emp-setup-view').classList.add('hidden');
       document.getElementById('emp-result-view').classList.add('hidden');
       document.getElementById('emp-chat-view').classList.remove('hidden');
 
-      // Update badges
       document.getElementById('chat-job-badge').textContent = state.selectedJobGroup;
       document.getElementById('chat-mode-badge').textContent = state.startType === 'draft' ? '기존 초안 고도화' : '신규 인터뷰';
       document.getElementById('chat-emp-label').textContent = `${state.employeeName} (${state.tenure})`;
@@ -1159,8 +1459,20 @@
       renderQuickReplies();
       lucide.createIcons();
 
-      // Generate Step 1 Opening AI Question
-      await generateOpeningMessage();
+      setSendingState(true);
+      showTypingIndicator('직무 인터뷰를 시작하고 있습니다...');
+      await new Promise(r => setTimeout(r, 450));
+
+      let openingText = '';
+      if (state.startType === 'draft') {
+        openingText = `안녕하세요, **${state.employeeName}**님! 제출해 주신 **${state.selectedJobGroup}** 기존 직무기술서 초안을 분석했습니다.\n\n초안 내용이 한 줄 요약 형태여서 **구체적인 담당 품목/채널, 과업별 월간 비중(%), 사용 시스템**이 빠져 있습니다. 먼저 1단계로, 현재 소속에서 주로 맡고 계신 **핵심 역할과 담당 영역**을 조금 더 구체적으로 말씀해 주시겠어요?`;
+      } else {
+        openingText = `안녕하세요, **${state.employeeName}**님! 하이프라자 AI 직무분석 인터뷰에 참여해 주셔서 감사합니다.\n\n먼저 1단계로, 현재 **${state.selectedJobGroup}** 직군에서 주로 맡고 계신 **핵심 역할과 담당 영역(담당 매장/채널, 주력 업무 분야 등)**을 편하게 소개해 주시겠어요?`;
+      }
+
+      hideTypingIndicator();
+      appendChatMessage('ai', openingText, '1단계 · 역할 및 담당 영역 확인');
+      setSendingState(false);
     }
 
     function renderStepProgress() {
@@ -1170,16 +1482,10 @@
         const isActive = state.currentStep === s.step;
         return `
           <div class="flex flex-col gap-1.5">
-            <div class="h-1.5 rounded-full transition-all ${
-              isDone ? 'bg-emerald-500' : isActive ? 'bg-lgred' : 'bg-slate-200'
-            }"></div>
+            <div class="h-1.5 rounded-full transition-all ${isDone ? 'bg-emerald-500' : isActive ? 'bg-lgred' : 'bg-slate-200'}"></div>
             <div class="flex items-center gap-1">
-              <span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${
-                isDone ? 'bg-emerald-100 text-emerald-700' : isActive ? 'bg-lgred text-white' : 'bg-slate-100 text-slate-400'
-              }">${isDone ? '✓' : s.step}</span>
-              <span class="text-[11px] sm:text-xs font-semibold truncate ${
-                isActive ? 'text-lgred' : isDone ? 'text-emerald-700' : 'text-slate-400'
-              }">${s.title}</span>
+              <span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-700' : isActive ? 'bg-lgred text-white' : 'bg-slate-100 text-slate-400'}">${isDone ? '✓' : s.step}</span>
+              <span class="text-[11px] sm:text-xs font-semibold truncate ${isActive ? 'text-lgred' : isDone ? 'text-emerald-700' : 'text-slate-400'}">${s.title}</span>
             </div>
           </div>
         `;
@@ -1200,7 +1506,7 @@
       container.innerHTML = chips.map((text, idx) => `
         <button type="button" onclick="useQuickReply(${idx})"
           class="text-left text-xs px-3 py-2 rounded-xl bg-slate-100 hover:bg-lgred-light hover:text-lgred text-slate-700 border border-slate-200 hover:border-lgred-soft transition leading-snug max-w-full">
-          <span class="font-semibold text-lgred mr-1">예시 ${idx + 1}.</span>${escapeHtml(text.length > 78 ? text.slice(0, 78) + '...' : text)}
+          <span class="font-semibold text-lgred mr-1">예시 ${idx + 1}.</span>${escapeHtml(text.length > 74 ? text.slice(0, 74) + '...' : text)}
         </button>
       `).join('');
     }
@@ -1209,8 +1515,6 @@
       if (state.isSending) return;
       const text = QUICK_REPLIES[state.selectedJobGroup]?.[state.currentStep]?.[idx];
       if (!text) return;
-      const input = document.getElementById('chat-input');
-      input.value = text;
       sendUserMessage(text);
     }
 
@@ -1297,282 +1601,197 @@
 
     function setSendingState(sending) {
       state.isSending = sending;
-      const btn = document.getElementById('chat-send-btn');
-      const input = document.getElementById('chat-input');
-      btn.disabled = sending;
-      input.disabled = sending;
+      document.getElementById('chat-send-btn').disabled = sending;
+      document.getElementById('chat-input').disabled = sending;
     }
 
-    /* --- Gemini API Call with Exponential Backoff --- */
-    async function callGeminiAPI(payload, retries = 3) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
-      let delay = 1000;
-
-      for (let attempt = 0; attempt <= retries; attempt++) {
-        try {
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-
-          if (!response.ok) {
-            if ((response.status === 429 || response.status >= 500) && attempt < retries) {
-              await new Promise(r => setTimeout(r, delay));
-              delay *= 2;
-              continue;
-            }
-            throw new Error(`HTTP ${response.status}`);
-          }
-
-          const data = await response.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) throw new Error('Empty model response');
-          return text;
-        } catch (err) {
-          if (attempt < retries) {
-            await new Promise(r => setTimeout(r, delay));
-            delay *= 2;
-          } else {
-            throw err;
-          }
-        }
-      }
-    }
-
-    /* --- Opening Message (Step 1) --- */
-    async function generateOpeningMessage() {
-      setSendingState(true);
-      showTypingIndicator('AI 직무분석 전문가가 인터뷰를 준비하고 있습니다...');
-
-      let openingText = '';
-      try {
-        const systemPrompt = `당신은 대한민국 대표 가전유통 기업 (주)하이프라자(LG베스트샵 운영) 인사기획팀의 시니어 HR 직무분석 전문가입니다.
-친근하고 전문적인 존댓말로 임직원의 부담을 덜어주며, 구체적인 직무 데이터를 이끌어내는 인터뷰를 진행합니다.
-반드시 3~4문장 이내로 간결하고 명확하게 질문하세요.`;
-
-        const userPrompt = state.startType === 'draft'
-          ? `[임직원 정보] 직군: ${state.selectedJobGroup}, 성명: ${state.employeeName}, 직책/연차: ${state.tenure}.
-[제출된 기존 직무기술서 초안] "${state.draftText}"
-위 초안은 다소 추상적이고 수행 비중·사용 시스템 등이 누락되어 있습니다.
-1단계 질문으로서, 초안을 잘 확인했다고 공감해 준 뒤, 초안에서 모호하거나 빠진 부분(예: 구체적인 담당 품목/채널, 주요 책임 범위 등)을 1~2가지 짚어주며 현재 역할과 핵심 담당 영역을 자연스럽게 물어보세요.`
-          : `[임직원 정보] 직군: ${state.selectedJobGroup}, 성명: ${state.employeeName}, 직책/연차: ${state.tenure}.
-신규 직무 인터뷰 1단계입니다. 반갑게 인사하고, 현재 하이프라자(LG베스트샵)에서 주로 맡고 계신 역할과 핵심 담당 영역(예: 담당 채널/매장 규모/주요 업무 분야)을 편하게 말씀해 달라고 질문하세요.`;
-
-        openingText = await callGeminiAPI({
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          systemInstruction: { parts: [{ text: systemPrompt }] }
-        });
-      } catch (e) {
-        // Fallback if API unavailable
-        if (state.startType === 'draft') {
-          openingText = `안녕하세요, ${state.employeeName}님! 보내주신 **${state.selectedJobGroup}** 기존 직무기술서 초안을 확인했습니다.\n\n현재 초안에는 핵심 업무들이 한 줄로 요약되어 있어 **구체적인 담당 범위, 주요 대상(품목/채널), 월간 비중**이 다소 추상적으로 보입니다. 먼저 현재 소속에서 주로 맡고 계신 **핵심 역할과 담당 영역**을 조금 더 구체적으로 말씀해 주시겠어요?`;
-        } else {
-          openingText = `안녕하세요, ${state.employeeName}님! 하이프라자 AI 직무분석 인터뷰에 참여해 주셔서 감사합니다.\n\n먼저 1단계로, 현재 **${state.selectedJobGroup}** 직군에서 주로 맡고 계신 **핵심 역할과 담당 영역(담당 매장/채널, 주력 업무 분야 등)**을 편하게 소개해 주시겠어요?`;
-        }
-      }
-
-      hideTypingIndicator();
-      appendChatMessage('ai', openingText, '1단계 · 역할 및 담당 영역 확인');
-      setSendingState(false);
-    }
-
-    /* --- Handle User Reply & Move Through Steps 1 -> 5 --- */
+    /* --- Core Multi-Scenario Branching Handler --- */
     async function sendUserMessage(text) {
       document.getElementById('chat-input').value = '';
       appendChatMessage('user', text);
-      state.userAnswers[state.currentStep] = text;
+      state.userAnswers[state.currentStep].push(text);
 
+      const newlyFoundTools = extractToolsFromText(text);
+      const toolAck = newlyFoundTools.length > 0
+        ? `말씀하신 **${newlyFoundTools.join(', ')}** 시스템을 활용하고 계시는군요! `
+        : '';
+
+      // 1) Branch Check: Short or Abstract Answer (max 1 clarification per step)
+      if (!state.clarifiedSteps[state.currentStep] && isAbstractOrShort(text)) {
+        state.clarifiedSteps[state.currentStep] = true;
+        setSendingState(true);
+        showTypingIndicator('답변을 분석해 구체화 꼬리질문을 준비 중입니다...');
+        await new Promise(r => setTimeout(r, 520));
+
+        const probes = {
+          '매장 영업/매니저': '예를 들어 **대형가전/구독 상담, 혼수 패키지 견적, 일일 마감 정산, 진열·재고 점검** 중 주로 어느 업무에 시간을 쓰시나요?',
+          '지점장/관리자': '예를 들어 **매출·손익 점검, 매니저 1:1 코칭, VIP 클레임(VOC) 대응, 지역 입주 제휴 영업** 중 핵심 비중을 알려주세요.',
+          '본사 영업기획': '예를 들어 **주간/월간 실적 집계(SAP/엑셀), 프로모션 손익 시뮬레이션, 지점 목표 배분** 중 구체적으로 어떤 업무를 맡고 계신가요?',
+          '본사 마케팅/MD': '예를 들어 **시즌 프로모션 구색 기획, 제조사 협의, VMD 진열 가이드, 사은품 정산** 중 핵심 과업을 알려주세요.',
+          '본사 인사/경영지원': '예를 들어 **평가·승진 운영, 매장 T/O 및 인력 배치, 직무/교육 기획, 현업 문의 대응** 중 구체적인 담당 업무를 알려주세요.'
+        };
+
+        hideTypingIndicator();
+        appendChatMessage(
+          'ai',
+          `${toolAck}조금 더 구체적으로 여쭤볼게요! 직무기술서를 고도화하려면 추상적인 표현보다 **실제 일/주/월 단위로 수행하시는 구체적인 업무**가 담겨야 합니다.\n\n${probes[state.selectedJobGroup]}`,
+          `${state.currentStep}단계 · 구체화 꼬리질문`
+        );
+        setSendingState(false);
+        return;
+      }
+
+      // 2) Branch Check: Step 2 Missing Weight(%) or Time Estimation (max 1 time)
+      if (state.currentStep === 2 && !state.clarifiedSteps['2_weight'] && !hasWeightMention(text)) {
+        state.clarifiedSteps['2_weight'] = true;
+        setSendingState(true);
+        showTypingIndicator('업무 비중(%) 누락을 감지했습니다...');
+        await new Promise(r => setTimeout(r, 480));
+
+        hideTypingIndicator();
+        appendChatMessage(
+          'ai',
+          `${toolAck}주요 과업들을 잘 정리해 주셨습니다! 다만 표준 직무기술서에서는 **월간 업무 비중(합계 100%)**이 매우 중요합니다.\n\n방금 말씀하신 업무들이 전체 근무 시간 중 각각 **대략 몇 % 정도**를 차지하는지 추정해서 알려주시겠어요? (예: 메인 업무 50%, 행정/정산 30%, 기타 20%)`,
+          '2단계 · 업무 비중(%) 보완 질문'
+        );
+        setSendingState(false);
+        return;
+      }
+
+      // 3) Advance to Next Step or Generate Final Report
       if (state.currentStep < 4) {
         const nextStep = state.currentStep + 1;
         state.currentStep = nextStep;
         renderStepProgress();
         renderQuickReplies();
-        await generateFollowUpQuestion(nextStep);
+        await deliverNextStepQuestion(nextStep, toolAck);
       } else {
-        // Step 4 completed -> Move to Step 5 and generate structured report
         state.currentStep = 5;
         renderStepProgress();
         renderQuickReplies();
-        await generateFinalReport();
+        await synthesizeFinalReport();
       }
     }
 
-    async function generateFollowUpQuestion(nextStep) {
+    async function deliverNextStepQuestion(nextStep, toolAck) {
       setSendingState(true);
-      showTypingIndicator('답변 내용을 분석해 맞춤 꼬리질문을 생성 중입니다...');
+      showTypingIndicator('다음 단계 질문을 구성하고 있습니다...');
 
-      const stepGoals = {
-        2: {
-          label: '2단계 · 핵심 과업(Task) 및 비중 구체화',
-          instruction: '직원의 이전 답변을 짧게 요약·공감한 뒤, 핵심 과업(Task)을 3~4가지로 나누어 **월간 업무 비중(합계 100% 기준 대략적 %)**, **수행 주기(일간/주간/월간)**, 그리고 **주로 사용하는 시스템/도구(예: POS, ERP, CRM, SAP, 엑셀 등)**를 구체적으로 여쭤보세요.'
-        },
-        3: {
-          label: '3단계 · 협업 부서 및 업무 병목(Pain Point) 파악',
-          instruction: '과업과 비중을 잘 정리해 주셨다고 격려한 뒤, 업무를 수행할 때 **가장 자주 협업하는 내·외부 부서**가 어디인지, 그리고 **반복적이거나 수작업으로 처리해 비효율적이라고 느끼는 애로사항(Pain Point)**이 무엇인지 질문하세요.'
-        },
-        4: {
-          label: '4단계 · 보유 강점 및 희망 커리어(CDP) 방향',
-          instruction: '현장의 생생한 애로사항을 공유해 주셔서 감사하다고 공감한 뒤, 마지막 질문으로 **본인이 생각하는 직무상 강점**과 **향후 3~5년 내 하이프라자 내에서 성장하고 싶은 커리어 방향(예: 현장 관리자 트랙 vs 본사 기획/전문가 트랙 등)**을 여쭤보세요.'
+      // Optional Live Gemini Mode
+      if (state.engineMode === 'gemini' && state.geminiApiKey) {
+        try {
+          const transcript = state.chatHistory.map(m => `${m.role === 'ai' ? 'AI' : '직원'}: ${m.text}`).join('\n');
+          const goals = {
+            2: '핵심 과업 3~4가지와 월간 비중(%), 수행 주기, 사용 시스템/도구를 물어보세요.',
+            3: '주요 협업 부서와 반복·수작업 등 업무상 병목(Pain Point)을 물어보세요.',
+            4: '보유 강점과 향후 3~5년 내 희망 커리어 방향(CDP)을 물어보세요.'
+          };
+          const liveReply = await callGeminiDirect(
+            `당신은 (주)하이프라자 인사기획팀 직무분석 전문가입니다. 3문장 이내 존댓말로 질문하세요.\n직군: ${state.selectedJobGroup}\n대화:\n${transcript}\n목표: ${goals[nextStep]}`
+          );
+          hideTypingIndicator();
+          appendChatMessage('ai', liveReply, `${nextStep}단계 · ${INTERVIEW_STEPS[nextStep - 1].title}`);
+          setSendingState(false);
+          return;
+        } catch (e) {
+          console.warn('Live Gemini failed, seamlessly using built-in engine.', e);
         }
-      };
-
-      const goal = stepGoals[nextStep];
-      let aiReply = '';
-
-      try {
-        const transcript = state.chatHistory
-          .map(m => `${m.role === 'ai' ? 'AI' : '직원'}: ${m.text}`)
-          .join('\n');
-
-        const systemPrompt = `당신은 (주)하이프라자(LG베스트샵 운영) 인사기획팀의 시니어 HR 직무분석 전문가입니다.
-직원이 추상적으로 답하더라도 친절하게 구체화를 유도하며, 3~4문장 내외의 읽기 편한 한국어 존댓말로 질문하세요.`;
-
-        const userPrompt = `[직군] ${state.selectedJobGroup}
-${state.draftText ? `[기존 초안] ${state.draftText}\n` : ''}[지금까지의 대화]
-${transcript}
-
-[이번 단계 목표: ${goal.label}]
-${goal.instruction}`;
-
-        aiReply = await callGeminiAPI({
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          systemInstruction: { parts: [{ text: systemPrompt }] }
-        });
-      } catch (e) {
-        const fallbacks = {
-          2: `역할을 명확히 설명해 주셔서 감사합니다! 이제 직무기술서의 핵심인 **과업(Task) 구체화** 단계입니다.\n\n현재 수행하시는 주요 업무를 3~4가지로 나누어 **월간 업무 비중(대략 %)**, **수행 주기(일간/주간/월간)**, 그리고 주로 사용하시는 **시스템이나 도구(POS, ERP, CRM, 엑셀 등)**를 함께 알려주시겠어요?`,
-          3: `과업 비중과 사용 툴까지 아주 구체적으로 정리해 주셨네요! 다음으로 **협업 및 업무 병목(Pain Point)**을 파악해 보겠습니다.\n\n업무 시 가장 자주 협업하는 유관 부서는 어디인가요? 또한 실무에서 **반복적인 수작업이나 시스템 미연동 등으로 비효율적이라고 느끼는 부분**이 있다면 편하게 말씀해 주세요.`,
-          4: `실무 관점에서 매우 중요한 개선 포인트를 짚어주셨습니다. 이제 **마지막 질문**입니다!\n\n스스로 생각하시는 **본인의 업무 강점**은 무엇이며, 향후 **3~5년 내 하이프라자 내에서 어떤 커리어(예: 현장 전문가/관리자 또는 본사 기획/스태프 전환 등)**로 성장해 보고 싶으신가요?`
-        };
-        aiReply = fallbacks[nextStep];
       }
 
+      await new Promise(r => setTimeout(r, 480));
+      const stepPrompts = {
+        2: `${toolAck}역할을 명확히 설명해 주셔서 감사합니다! 이제 **핵심 과업(Task) 구체화** 단계입니다.\n\n현재 수행하시는 주요 업무를 3~4가지로 나누어 **월간 업무 비중(합계 100% 기준 %)**, **수행 주기(일간/주간/월간)**, 그리고 주로 쓰시는 **시스템·도구(POS, ERP, SAP, 엑셀, CRM 등)**를 알려주시겠어요?`,
+        3: `${toolAck}과업과 비중까지 아주 체계적으로 정리되었습니다! 다음은 **협업 및 업무 병목(Pain Point)** 파악 단계입니다.\n\n업무 시 가장 자주 협업하는 유관 부서는 어디인가요? 또한 실무에서 **수작업·엑셀 취합·반복 보고·시스템 미연동·컴플레인** 등으로 가장 비효율적이라고 느끼는 부분을 편하게 말씀해 주세요.`,
+        4: `${toolAck}현장의 핵심 개선 포인트를 아주 잘 짚어주셨습니다. 이제 **마지막 질문**입니다!\n\n스스로 생각하시는 **본인의 업무 강점**은 무엇이며, 향후 **3~5년 내 하이프라자 내에서 어떤 커리어(예: 지점장/관리자, 본사 기획/MD, 데이터·AI/DX 전문가 등)**로 성장하고 싶으신가요?`
+      };
+
       hideTypingIndicator();
-      appendChatMessage('ai', aiReply, goal.label);
+      appendChatMessage('ai', stepPrompts[nextStep], `${nextStep}단계 · ${INTERVIEW_STEPS[nextStep - 1].title}`);
       setSendingState(false);
     }
 
-    /* --- Step 5: Structured JSON Report Generation via Gemini --- */
-    async function generateFinalReport() {
+    async function callGeminiDirect(promptText) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${state.geminiApiKey}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: promptText }] }] })
+      });
+      if (!res.ok) throw new Error('Gemini API Error');
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    }
+
+    /* --- Dynamic Report Synthesizer (Parses User Input & Builds Tailored JD + CDP) --- */
+    async function synthesizeFinalReport() {
       setSendingState(true);
-      showTypingIndicator('전체 대화 내용을 분석하여 표준 직무기술서(JD), As-Is/To-Be 비교, 맞춤형 CDP 로드맵을 생성하고 있습니다...');
+      showTypingIndicator('인터뷰 원문·키워드·사용 툴·희망 커리어를 종합 분석해 리포트를 생성 중입니다...');
+      await new Promise(r => setTimeout(r, 850));
 
-      let parsedReport = null;
+      const allUserText = [
+        ...state.userAnswers[1],
+        ...state.userAnswers[2],
+        ...state.userAnswers[3],
+        ...state.userAnswers[4]
+      ].join(' ');
 
-      try {
-        const transcript = state.chatHistory
-          .map(m => `${m.role === 'ai' ? 'AI' : '직원'}: ${m.text}`)
-          .join('\n');
+      const step1Text = state.userAnswers[1].join(' ');
+      const step2Text = state.userAnswers[2].join(' ');
+      const step3Text = state.userAnswers[3].join(' ');
+      const step4Text = state.userAnswers[4].join(' ');
 
-        const prompt = `당신은 (주)하이프라자(LG베스트샵 운영, 대한민국 대표 가전유통사)의 HR 직무분석 및 CDP 설계 전문가입니다.
-아래 임직원과의 4단계 인터뷰 대화 내용을 바탕으로, 고도화된 표준 직무기술서(JD), 고도화 전후 비교, 맞춤형 2트랙 CDP 로드맵, 그리고 관리자 DB용 분석 메타데이터를 JSON으로 생성하세요.
+      const base = JSON.parse(JSON.stringify(
+        INITIAL_SAMPLE_DB.find(d => d.jobGroup === state.selectedJobGroup) || INITIAL_SAMPLE_DB[0]
+      ));
 
-[기본 정보]
-- 직군: ${state.selectedJobGroup}
-- 성명: ${state.employeeName}
-- 직책/연차: ${state.tenure}
-- 시작 방식: ${state.startType === 'draft' ? '기존 초안 고도화' : '신규 인터뷰'}
-- 기존 초안(있는 경우): ${state.draftText || '(없음 - 1단계 첫 답변을 As-Is 기준으로 삼을 것)'}
+      // 1. Dynamic Tools from actual conversation
+      const mergedTools = Array.from(new Set([...Array.from(state.detectedTools), ...base.tools])).slice(0, 6);
 
-[인터뷰 전체 대화]
-${transcript}
-
-[작성 규칙]
-1. 모든 텍스트는 자연스러운 한국어 HR/가전유통 실무 용어로 작성하세요.
-2. tasks 배열은 3~5개의 핵심 과업으로 구성하고, 각 과업의 weight(정수 %) 합계가 정확히 100이 되도록 맞추세요.
-3. asIsScore는 25~45 사이 정수, toBeScore는 88~97 사이 정수로 산정하세요.
-4. automationPotential은 반드시 "높음", "중간", "낮음" 중 하나로 지정하세요.
-5. painPointKeyword는 10자 이내의 핵심 키워드(예: "수기 정산/할인계산", "중복 보고/취합", "재고/배송 미연동")로 요약하세요.
-6. cdpTracks는 반드시 2개의 서로 다른 커리어 트랙(예: Track A 현장/전문가 심화 트랙, Track B 본사/타직군 전환 또는 리더십 트랙)을 제안하세요.`;
-
-        const responseSchema = {
-          type: 'OBJECT',
-          properties: {
-            jobTitle: { type: 'STRING' },
-            jobSummary: { type: 'STRING' },
-            tasks: {
-              type: 'ARRAY',
-              items: {
-                type: 'OBJECT',
-                properties: {
-                  name: { type: 'STRING' },
-                  detail: { type: 'STRING' },
-                  weight: { type: 'INTEGER' },
-                  cycle: { type: 'STRING' },
-                  system: { type: 'STRING' }
-                },
-                required: ['name', 'detail', 'weight', 'cycle', 'system']
-              }
-            },
-            competencies: { type: 'ARRAY', items: { type: 'STRING' } },
-            tools: { type: 'ARRAY', items: { type: 'STRING' } },
-            collaborators: { type: 'ARRAY', items: { type: 'STRING' } },
-            asIsScore: { type: 'INTEGER' },
-            toBeScore: { type: 'INTEGER' },
-            improvementPoints: { type: 'ARRAY', items: { type: 'STRING' } },
-            painPoints: { type: 'ARRAY', items: { type: 'STRING' } },
-            painPointKeyword: { type: 'STRING' },
-            automationPotential: { type: 'STRING' },
-            bprInsight: { type: 'STRING' },
-            cdpTracks: {
-              type: 'ARRAY',
-              items: {
-                type: 'OBJECT',
-                properties: {
-                  trackName: { type: 'STRING' },
-                  targetRole: { type: 'STRING' },
-                  horizon: { type: 'STRING' },
-                  steps: { type: 'ARRAY', items: { type: 'STRING' } },
-                  competencyGaps: { type: 'ARRAY', items: { type: 'STRING' } },
-                  learningKeywords: { type: 'ARRAY', items: { type: 'STRING' } },
-                  actionItems: { type: 'ARRAY', items: { type: 'STRING' } }
-                },
-                required: ['trackName', 'targetRole', 'horizon', 'steps', 'competencyGaps', 'learningKeywords', 'actionItems']
-              }
-            }
-          },
-          required: [
-            'jobTitle', 'jobSummary', 'tasks', 'competencies', 'tools', 'collaborators',
-            'asIsScore', 'toBeScore', 'improvementPoints', 'painPoints', 'painPointKeyword',
-            'automationPotential', 'bprInsight', 'cdpTracks'
-          ]
-        };
-
-        const rawJson = await callGeminiAPI({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema
-          }
-        });
-
-        parsedReport = JSON.parse(rawJson);
-      } catch (e) {
-        console.warn('Gemini JSON synthesis fallback activated:', e);
-        parsedReport = buildFallbackReport();
-      }
-
-      // Normalize task weights to exact 100%
-      if (parsedReport.tasks && parsedReport.tasks.length > 0) {
-        const sum = parsedReport.tasks.reduce((acc, t) => acc + (Number(t.weight) || 0), 0);
-        if (sum !== 100 && sum > 0) {
+      // 2. Dynamic Task Weights if user entered numbers with %
+      const pctMatches = [...step2Text.matchAll(/(\d{1,2})\s*%/g)].map(m => parseInt(m[1], 10));
+      if (pctMatches.length >= 2) {
+        const usable = pctMatches.slice(0, base.tasks.length);
+        const sum = usable.reduce((a, b) => a + b, 0);
+        if (sum > 0) {
           let running = 0;
-          parsedReport.tasks = parsedReport.tasks.map((t, i) => {
-            if (i === parsedReport.tasks.length - 1) {
-              return { ...t, weight: Math.max(5, 100 - running) };
-            }
-            const w = Math.round((Number(t.weight) / sum) * 100);
-            running += w;
-            return { ...t, weight: w };
+          base.tasks = base.tasks.map((t, idx) => {
+            const rawW = usable[idx] ?? Math.max(10, Math.round((100 - sum) / Math.max(1, base.tasks.length - usable.length)));
+            const normW = idx === base.tasks.length - 1 ? Math.max(5, 100 - running) : Math.max(5, Math.round((rawW / Math.max(sum, 100)) * 100));
+            running += normW;
+            return { ...t, weight: normW, system: mergedTools.slice(0, 2).join(', ') || t.system };
           });
         }
       }
 
-      // Normalize automationPotential
-      if (!['높음', '중간', '낮음'].includes(parsedReport.automationPotential)) {
-        parsedReport.automationPotential = '높음';
+      // 3. Dynamic Pain Point & Automation Potential Analysis
+      const highAutoKeywords = ['수작업', '수기', '엑셀', '반복', '보고서', '취합', '정산', '미연동', '검수', '중복'];
+      const midAutoKeywords = ['재고', '승인', '지연', '소통', '인력', '야근'];
+      const lowAutoKeywords = ['컴플레인', '클레임', 'voc', '갈등', '코칭'];
+
+      const matchedHigh = highAutoKeywords.filter(k => step3Text.toLowerCase().includes(k));
+      const matchedMid = midAutoKeywords.filter(k => step3Text.toLowerCase().includes(k));
+      const matchedLow = lowAutoKeywords.filter(k => step3Text.toLowerCase().includes(k));
+
+      let automationPotential = '중간';
+      let painPointKeyword = '프로세스 개선';
+      let bprInsight = base.bprInsight;
+
+      if (matchedHigh.length > 0) {
+        automationPotential = '높음';
+        painPointKeyword = matchedHigh.slice(0, 2).join('/');
+        bprInsight = `응답에서 감지된 [${matchedHigh.join(', ')}] 기반의 반복·수기 업무 비중이 높습니다. RPA/BI 자동화 및 시스템 간 데이터 연동(API)을 우선 적용할 경우 높은 공수 절감 효과가 기대됩니다.`;
+      } else if (matchedMid.length > 0) {
+        automationPotential = '중간';
+        painPointKeyword = matchedMid.slice(0, 2).join('/');
+        bprInsight = `[${matchedMid.join(', ')}] 관련 프로세스 병목이 확인되었습니다. 표준 업무 매뉴얼 정비 및 승인/알림 워크플로우 단순화를 통한 BPR 개선을 권장합니다.`;
+      } else if (matchedLow.length > 0) {
+        automationPotential = '낮음';
+        painPointKeyword = matchedLow.slice(0, 2).join('/');
+        bprInsight = `[${matchedLow.join(', ')}] 중심의 대면·판단 역량이 핵심인 직무입니다. 단순 자동화보다는 AI 상담 어시스턴트 및 대응 가이드북 지원 방식이 적합합니다.`;
       }
+
+      // 4. Dynamic Career Branching (Track A & Track B tailored to Step 4 keywords)
+      const cdpTracks = buildDynamicCDPTracks(step4Text, base.cdpTracks);
 
       const now = new Date();
       const formattedTime = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -1584,58 +1803,74 @@ ${transcript}
         employeeName: state.employeeName,
         tenure: state.tenure,
         jobGroup: state.selectedJobGroup,
-        asIsText: state.draftText || state.userAnswers[1] || SAMPLE_DRAFTS[state.selectedJobGroup],
-        ...parsedReport
+        jobTitle: base.jobTitle,
+        jobSummary: step1Text
+          ? `${step1Text} 이를 중심으로 ${mergedTools.slice(0, 3).join('·')} 등을 활용해 하이프라자(LG베스트샵) 핵심 성과 창출과 업무 고도화를 수행하는 직무입니다.`
+          : base.jobSummary,
+        tasks: base.tasks,
+        competencies: base.competencies,
+        tools: mergedTools,
+        collaborators: base.collaborators,
+        asIsText: state.draftText || state.userAnswers[1][0] || SAMPLE_DRAFTS[state.selectedJobGroup],
+        asIsScore: state.startType === 'draft' ? 30 : 35,
+        toBeScore: Math.min(97, 89 + Math.min(8, state.detectedTools.size * 2 + (matchedHigh.length > 0 ? 3 : 1))),
+        improvementPoints: [
+          `인터뷰를 통해 실제 사용 시스템(${mergedTools.join(', ')})과 월간 과업 비중(100%)을 정량화`,
+          `핵심 Pain Point(${painPointKeyword}) 및 자동화 잠재력(${automationPotential}) 진단 완료`,
+          `희망 커리어 방향을 반영한 2-Track 맞춤형 CDP 로드맵 도출`
+        ],
+        painPoints: step3Text ? [step3Text] : base.painPoints,
+        painPointKeyword,
+        automationPotential,
+        bprInsight,
+        cdpTracks,
+        transcript: state.chatHistory.map(m => ({ role: m.role, text: m.text }))
       };
 
       state.currentResult = record;
-
-      // Prepend to Master DB & Save
       state.db.unshift(record);
       saveDB();
 
       hideTypingIndicator();
       setSendingState(false);
 
-      // Show Result View
       document.getElementById('emp-chat-view').classList.add('hidden');
       document.getElementById('emp-result-view').classList.remove('hidden');
       renderResultView(record);
       switchResultTab('jd');
-      showToast('표준 직무기술서 및 CDP 리포트가 관리자 DB에 자동 저장되었습니다.');
+      showToast('직무분석 리포트 및 CDP가 생성되어 마스터 DB에 저장되었습니다.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function buildFallbackReport() {
-      // Find closest sample template from INITIAL_SAMPLE_DB and personalize with user answers
-      const template = INITIAL_SAMPLE_DB.find(d => d.jobGroup === state.selectedJobGroup) || INITIAL_SAMPLE_DB[0];
-      const clone = JSON.parse(JSON.stringify(template));
-      if (state.userAnswers[3]) {
-        clone.painPoints = [state.userAnswers[3], ...(clone.painPoints.slice(0, 1))];
+    function buildDynamicCDPTracks(step4Text, defaultTracks) {
+      const lower = step4Text.toLowerCase();
+      const tracks = JSON.parse(JSON.stringify(defaultTracks));
+
+      // If user explicitly mentions Data / AI / DX -> Customize Track B to Data/AI/DX specialist
+      if (/데이터|ai|dx|파이썬|sql|bi|분석/.test(lower)) {
+        tracks[1] = {
+          trackName: 'Track B. 리테일 데이터·AI(DX) 융합 전문가 트랙',
+          targetRole: '데이터 분석/DX 추진 담당 → 리테일 AI/BI 리드',
+          horizon: '2~4년 목표',
+          steps: [
+            '1단계(1년): 현업 수기/반복 업무 자동화(Excel/BI/AI 툴) 소규모 PoC 수행',
+            '2단계(2년): 사내 DX/데이터 분석 프로젝트 참여 및 유관 본사 파트 전환',
+            '3단계(3~4년): 하이프라자 리테일 데이터·AI 기반 의사결정 체계 리딩'
+          ],
+          competencyGaps: ['SQL/Python 데이터 핸들링', 'BI 대시보드 시각화 설계', '생성형 AI 업무 워크플로우 구축'],
+          learningKeywords: ['리테일 데이터 분석', 'Power BI / SQL', '생성형 AI 업무자동화'],
+          actionItems: ['현업 Pain Point 1건을 선정해 BI/AI 자동화 개선안 제안', '사내 DX/AI 역량 강화 교육과정 이수']
+        };
+      } else if (/지점장|관리자|임원|리더|팀장/.test(lower)) {
+        tracks[0].trackName = 'Track A. 조직 리더십 / 거점·부서 관리자 트랙';
+      } else if (/마케팅|md|구독|컨설팅/.test(lower)) {
+        tracks[1].trackName = 'Track B. 본사 상품기획(MD) · 마케팅 · 컨설팅 전환 트랙';
       }
-      if (state.userAnswers[1]) {
-        clone.jobSummary = `${state.userAnswers[1]} 이를 기반으로 하이프라자(LG베스트샵) 핵심 성과 창출과 프로세스 고도화를 수행하는 직무입니다.`;
-      }
-      return {
-        jobTitle: clone.jobTitle,
-        jobSummary: clone.jobSummary,
-        tasks: clone.tasks,
-        competencies: clone.competencies,
-        tools: clone.tools,
-        collaborators: clone.collaborators,
-        asIsScore: 32,
-        toBeScore: 93,
-        improvementPoints: clone.improvementPoints,
-        painPoints: clone.painPoints,
-        painPointKeyword: clone.painPointKeyword,
-        automationPotential: clone.automationPotential,
-        bprInsight: clone.bprInsight,
-        cdpTracks: clone.cdpTracks
-      };
+      return tracks;
     }
 
     /* =========================================================================
-       7. RENDER EMPLOYEE RESULT VIEW (3 TABS)
+       9. RENDER EMPLOYEE RESULT VIEW (3 TABS)
        ========================================================================= */
     function switchResultTab(tab) {
       state.resultTab = tab;
@@ -1653,7 +1888,6 @@ ${transcript}
     }
 
     function renderResultView(r) {
-      /* --- TAB 1: STANDARD JD --- */
       const totalWeight = r.tasks.reduce((s, t) => s + Number(t.weight || 0), 0);
       document.getElementById('result-panel-jd').innerHTML = `
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
@@ -1677,7 +1911,6 @@ ${transcript}
           </div>
         </div>
 
-        <!-- Job Summary -->
         <div class="bg-slate-50 rounded-xl p-4 sm:p-5 border border-slate-200/80">
           <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
             <i data-lucide="align-left" class="w-3.5 h-3.5 text-lgred"></i> 직무 개요 (Job Summary)
@@ -1685,7 +1918,6 @@ ${transcript}
           <p class="text-sm text-charcoal leading-relaxed">${escapeHtml(r.jobSummary)}</p>
         </div>
 
-        <!-- Core Tasks & Weight Visualization -->
         <div>
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-bold text-charcoal flex items-center gap-1.5">
@@ -1695,7 +1927,7 @@ ${transcript}
           </div>
           <div class="space-y-3">
             ${r.tasks.map((t, idx) => `
-              <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition">
+              <div class="p-4 rounded-xl border border-slate-200 bg-white">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                   <div class="flex items-center gap-2">
                     <span class="w-5 h-5 rounded-md bg-charcoal text-white text-[11px] font-bold flex items-center justify-center">${idx + 1}</span>
@@ -1710,7 +1942,7 @@ ${transcript}
                 <p class="text-xs text-slate-600 mb-2.5 pl-7">${escapeHtml(t.detail)}</p>
                 <div class="pl-7">
                   <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div class="h-full rounded-full bg-lgred transition-all duration-500" style="width: ${Math.min(100, t.weight)}%"></div>
+                    <div class="h-full rounded-full bg-lgred" style="width: ${Math.min(100, t.weight)}%"></div>
                   </div>
                 </div>
               </div>
@@ -1718,30 +1950,21 @@ ${transcript}
           </div>
         </div>
 
-        <!-- Competencies, Tools, Collaborators Grid -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="p-4 rounded-xl border border-slate-200 bg-white">
-            <h4 class="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-1.5">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-lgred"></i> 필수 직무 역량
-            </h4>
+            <h4 class="text-xs font-bold text-slate-500 uppercase mb-3">필수 직무 역량</h4>
             <div class="flex flex-wrap gap-1.5">
               ${r.competencies.map(c => `<span class="px-2.5 py-1 rounded-lg bg-lgred-light text-lgred text-xs font-semibold border border-lgred-soft">${escapeHtml(c)}</span>`).join('')}
             </div>
           </div>
-
           <div class="p-4 rounded-xl border border-slate-200 bg-white">
-            <h4 class="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-1.5">
-              <i data-lucide="laptop" class="w-3.5 h-3.5 text-slate-700"></i> 주요 사용 시스템 / 툴
-            </h4>
+            <h4 class="text-xs font-bold text-slate-500 uppercase mb-3">주요 사용 시스템 / 툴</h4>
             <div class="flex flex-wrap gap-1.5">
               ${r.tools.map(t => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${escapeHtml(t)}</span>`).join('')}
             </div>
           </div>
-
           <div class="p-4 rounded-xl border border-slate-200 bg-white">
-            <h4 class="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-1.5">
-              <i data-lucide="network" class="w-3.5 h-3.5 text-slate-700"></i> 주요 협업 부서
-            </h4>
+            <h4 class="text-xs font-bold text-slate-500 uppercase mb-3">주요 협업 부서</h4>
             <div class="flex flex-wrap gap-1.5">
               ${r.collaborators.map(c => `<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">${escapeHtml(c)}</span>`).join('')}
             </div>
@@ -1749,138 +1972,79 @@ ${transcript}
         </div>
       `;
 
-      /* --- TAB 2: AS-IS vs TO-BE COMPARISON --- */
       const delta = Math.max(0, r.toBeScore - r.asIsScore);
       document.getElementById('result-panel-compare').innerHTML = `
         <div class="bg-gradient-to-r from-charcoal to-slate-800 rounded-2xl p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div class="text-xs font-semibold text-slate-300 mb-1">AI 대화형 직무 고도화 성과 리포트</div>
+            <div class="text-xs font-semibold text-slate-300 mb-1">직무 고도화 성과 리포트</div>
             <h3 class="text-lg sm:text-xl font-bold">직무기술서 구체화율이 <span class="text-rose-400">+${delta}%p</span> 향상되었습니다.</h3>
-            <p class="text-xs sm:text-sm text-slate-300 mt-1">추상적인 나열식 응답이 정량적 비중·시스템·협업·개선과제가 포함된 HR 표준 데이터로 전환되었습니다.</p>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">추상적 응답이 정량적 비중·사용 시스템·협업·개선과제가 포함된 표준 데이터로 전환되었습니다.</p>
           </div>
           <div class="flex items-center gap-3 bg-white/10 px-5 py-3 rounded-xl shrink-0">
             <div class="text-center">
-              <div class="text-[11px] text-slate-300">As-Is (기존)</div>
+              <div class="text-[11px] text-slate-300">As-Is</div>
               <div class="text-xl font-bold text-slate-200">${r.asIsScore}%</div>
             </div>
             <i data-lucide="arrow-right" class="w-5 h-5 text-rose-400"></i>
             <div class="text-center">
-              <div class="text-[11px] text-rose-300">To-Be (고도화)</div>
+              <div class="text-[11px] text-rose-300">To-Be</div>
               <div class="text-2xl font-extrabold text-white">${r.toBeScore}%</div>
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <!-- As-Is Card -->
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">AS-IS · 기존 초안 / 초기 응답</span>
-                <span class="text-xs font-bold text-slate-500">구체화율 ${r.asIsScore}%</span>
-              </div>
-              <div class="p-4 rounded-xl bg-white border border-slate-200 text-sm text-slate-600 leading-relaxed min-h-[120px]">
-                "${escapeHtml(r.asIsText)}"
-              </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">AS-IS · 기존 초안 / 초기 응답</span>
+              <span class="text-xs font-bold text-slate-500">${r.asIsScore}%</span>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-200 space-y-1.5 text-xs text-slate-500">
-              <div class="flex items-center gap-1.5"><i data-lucide="x-circle" class="w-3.5 h-3.5 text-slate-400"></i> 과업별 수행 비중(%) 및 주기 정보 누락</div>
-              <div class="flex items-center gap-1.5"><i data-lucide="x-circle" class="w-3.5 h-3.5 text-slate-400"></i> 사용 전산 시스템·협업 부서 및 병목 요소 불명확</div>
+            <div class="p-4 rounded-xl bg-white border border-slate-200 text-sm text-slate-600 leading-relaxed min-h-[110px]">
+              "${escapeHtml(r.asIsText)}"
             </div>
           </div>
 
-          <!-- To-Be Card -->
-          <div class="rounded-2xl border-2 border-lgred/30 bg-lgred-light/20 p-5 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="px-2.5 py-1 rounded-lg bg-lgred text-white text-xs font-bold">TO-BE · AI 인터뷰 고도화 결과</span>
-                <span class="text-xs font-bold text-lgred">구체화율 ${r.toBeScore}%</span>
-              </div>
-              <div class="p-4 rounded-xl bg-white border border-lgred-soft text-sm text-charcoal space-y-2.5">
-                <div class="font-bold text-lgred">${escapeHtml(r.jobTitle)}</div>
-                <ul class="space-y-1.5 text-xs text-slate-700">
-                  ${r.tasks.map(t => `<li class="flex items-start gap-1.5"><span class="font-bold text-lgred shrink-0">[${t.weight}%]</span><span><strong>${escapeHtml(t.name)}</strong> (${escapeHtml(t.system)} / ${escapeHtml(t.cycle)})</span></li>`).join('')}
-                </ul>
-              </div>
+          <div class="rounded-2xl border-2 border-lgred/30 bg-lgred-light/20 p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-lgred text-white text-xs font-bold">TO-BE · 고도화 결과</span>
+              <span class="text-xs font-bold text-lgred">${r.toBeScore}%</span>
             </div>
-            <div class="mt-4 pt-3 border-t border-lgred-soft/60 space-y-1.5">
-              <div class="text-xs font-bold text-charcoal mb-1">핵심 고도화 포인트</div>
-              ${r.improvementPoints.map(p => `
-                <div class="flex items-start gap-1.5 text-xs text-slate-700">
-                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
-                  <span>${escapeHtml(p)}</span>
-                </div>
-              `).join('')}
+            <div class="p-4 rounded-xl bg-white border border-lgred-soft text-xs text-slate-700 space-y-1.5">
+              ${r.improvementPoints.map(p => `<div class="flex items-start gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i><span>${escapeHtml(p)}</span></div>`).join('')}
             </div>
           </div>
         </div>
       `;
 
-      /* --- TAB 3: CUSTOMIZED CDP ROADMAP --- */
       document.getElementById('result-panel-cdp').innerHTML = `
-        <div class="mb-2">
-          <h3 class="text-lg font-bold text-charcoal">맞춤형 경력개발경로 (CDP) 2-Track 로드맵</h3>
-          <p class="text-sm text-slate-500 mt-1">
-            <strong>${escapeHtml(r.employeeName)}</strong>님의 현재 직무 역량과 희망 커리어 방향을 바탕으로 하이프라자 내에서 성장 가능한 2가지 핵심 경로를 설계했습니다.
-          </p>
-        </div>
-
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           ${r.cdpTracks.map((track, idx) => `
-            <div class="rounded-2xl border ${idx === 0 ? 'border-lgred/40 bg-white' : 'border-slate-200 bg-white'} shadow-sm overflow-hidden flex flex-col">
+            <div class="rounded-2xl border ${idx === 0 ? 'border-lgred/40' : 'border-slate-200'} bg-white shadow-sm overflow-hidden flex flex-col">
               <div class="p-5 ${idx === 0 ? 'bg-lgred text-white' : 'bg-charcoal text-white'}">
                 <div class="flex items-center justify-between gap-2 mb-1">
-                  <span class="text-[11px] font-bold uppercase tracking-wider opacity-85">${idx === 0 ? '추천 트랙 A' : '추천 트랙 B'}</span>
+                  <span class="text-[11px] font-bold uppercase opacity-85">${idx === 0 ? '추천 트랙 A' : '추천 트랙 B'}</span>
                   <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/20">${escapeHtml(track.horizon)}</span>
                 </div>
                 <h4 class="text-base sm:text-lg font-bold">${escapeHtml(track.trackName)}</h4>
-                <div class="mt-2 flex items-center gap-1.5 text-xs opacity-90">
-                  <i data-lucide="flag" class="w-3.5 h-3.5"></i>
-                  <span>목표 포지션: <strong>${escapeHtml(track.targetRole)}</strong></span>
-                </div>
+                <div class="mt-2 text-xs opacity-90">목표 포지션: <strong>${escapeHtml(track.targetRole)}</strong></div>
               </div>
-
-              <div class="p-5 space-y-5 flex-1 flex flex-col justify-between">
-                <!-- Timeline Steps -->
-                <div>
-                  <div class="text-xs font-bold text-slate-500 uppercase mb-3">단계별 성장 타임라인</div>
-                  <div class="space-y-3 border-l-2 ${idx === 0 ? 'border-lgred/30' : 'border-slate-200'} pl-4 ml-1.5">
-                    ${track.steps.map((st, sIdx) => `
-                      <div class="relative">
-                        <span class="w-3 h-3 rounded-full ${idx === 0 ? 'bg-lgred' : 'bg-charcoal'} absolute -left-[23px] top-1 ring-4 ring-white"></span>
-                        <div class="text-xs sm:text-sm text-charcoal leading-snug">${escapeHtml(st)}</div>
-                      </div>
-                    `).join('')}
-                  </div>
+              <div class="p-5 space-y-4 flex-1 flex flex-col justify-between">
+                <div class="space-y-2.5 border-l-2 ${idx === 0 ? 'border-lgred/30' : 'border-slate-200'} pl-4 ml-1.5">
+                  ${track.steps.map(st => `
+                    <div class="relative">
+                      <span class="w-3 h-3 rounded-full ${idx === 0 ? 'bg-lgred' : 'bg-charcoal'} absolute -left-[23px] top-1 ring-4 ring-white"></span>
+                      <div class="text-xs sm:text-sm text-charcoal">${escapeHtml(st)}</div>
+                    </div>
+                  `).join('')}
                 </div>
-
-                <!-- Competency Gaps -->
                 <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70 space-y-3">
                   <div>
-                    <div class="text-xs font-bold text-charcoal mb-2 flex items-center gap-1.5">
-                      <i data-lucide="target" class="w-3.5 h-3.5 text-lgred"></i> 보완 필요 핵심 역량 (Competency Gap)
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                      ${track.competencyGaps.map(g => `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">${escapeHtml(g)}</span>`).join('')}
-                    </div>
+                    <div class="text-xs font-bold text-charcoal mb-1.5">보완 필요 역량 (Gap)</div>
+                    <div class="flex flex-wrap gap-1.5">${track.competencyGaps.map(g => `<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-xs font-semibold text-slate-700">${escapeHtml(g)}</span>`).join('')}</div>
                   </div>
-
                   <div>
-                    <div class="text-xs font-bold text-charcoal mb-2 flex items-center gap-1.5">
-                      <i data-lucide="book-open" class="w-3.5 h-3.5 text-blue-600"></i> 추천 학습 키워드
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                      ${track.learningKeywords.map(k => `<span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold">#${escapeHtml(k)}</span>`).join('')}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div class="text-xs font-bold text-charcoal mb-1.5 flex items-center gap-1.5">
-                      <i data-lucide="rocket" class="w-3.5 h-3.5 text-emerald-600"></i> 사내 경험 액션 아이템
-                    </div>
-                    <ul class="space-y-1 text-xs text-slate-600">
-                      ${track.actionItems.map(a => `<li class="flex items-start gap-1.5"><span class="text-emerald-600 font-bold">•</span><span>${escapeHtml(a)}</span></li>`).join('')}
-                    </ul>
+                    <div class="text-xs font-bold text-charcoal mb-1.5">추천 학습 키워드</div>
+                    <div class="flex flex-wrap gap-1.5">${track.learningKeywords.map(k => `<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-xs font-semibold">#${escapeHtml(k)}</span>`).join('')}</div>
                   </div>
                 </div>
               </div>
@@ -1888,12 +2052,11 @@ ${transcript}
           `).join('')}
         </div>
       `;
-
       lucide.createIcons();
     }
 
     /* =========================================================================
-       8. ADMIN MODE: KPI, CHARTS, MASTER DB TABLE, DETAIL PANEL & CSV EXPORT
+       10. ADMIN DASHBOARD (KPI, CHARTS, TABLE, DETAIL PANEL)
        ========================================================================= */
     function renderAdminDashboard() {
       renderAdminKPIs();
@@ -1904,63 +2067,29 @@ ${transcript}
 
     function renderAdminKPIs() {
       const total = state.db.length;
-      const avgScore = total > 0
-        ? Math.round(state.db.reduce((acc, d) => acc + (Number(d.toBeScore) || 90), 0) / total)
-        : 0;
+      const avgScore = total > 0 ? Math.round(state.db.reduce((a, d) => a + (Number(d.toBeScore) || 90), 0) / total) : 0;
       const highAutoCount = state.db.filter(d => d.automationPotential === '높음').length;
       const highAutoPct = total > 0 ? Math.round((highAutoCount / total) * 100) : 0;
 
-      // Top Pain Point Keyword
       const kwCounts = {};
-      state.db.forEach(d => {
-        const kw = d.painPointKeyword || '수기 정산/보고';
-        kwCounts[kw] = (kwCounts[kw] || 0) + 1;
-      });
+      state.db.forEach(d => { const kw = d.painPointKeyword || '수작업/정산'; kwCounts[kw] = (kwCounts[kw] || 0) + 1; });
       const sortedKws = Object.entries(kwCounts).sort((a, b) => b[1] - a[1]);
-      const topKwText = sortedKws.slice(0, 2).map(x => x[0]).join(', ') || '-';
 
       const kpis = [
-        {
-          label: '총 수집 직무 수',
-          value: `${total}건`,
-          sub: '가전유통 5대 직군 실시간 누적',
-          icon: 'layers',
-          accent: 'text-lgred bg-lgred-light'
-        },
-        {
-          label: '평균 직무 구체화율',
-          value: `${avgScore}%`,
-          sub: '초안 대비 평균 +58%p 고도화',
-          icon: 'sparkles',
-          accent: 'text-emerald-700 bg-emerald-50'
-        },
-        {
-          label: '자동화 잠재력 "높음" 비중',
-          value: `${highAutoPct}%`,
-          sub: `전체 ${total}건 중 ${highAutoCount}건 BPR 우선 대상`,
-          icon: 'cpu',
-          accent: 'text-amber-700 bg-amber-50'
-        },
-        {
-          label: '최다 언급 Pain Point',
-          value: sortedKws[0]?.[0] || '-',
-          sub: sortedKws[1] ? `2위: ${sortedKws[1][0]}` : '현장 핵심 병목 키워드',
-          icon: 'alert-octagon',
-          accent: 'text-indigo-700 bg-indigo-50',
-          isTextValue: true
-        }
+        { label: '총 수집 직무 수', value: `${total}건`, sub: '가전유통 5대 직군 실시간 누적', icon: 'layers', accent: 'text-lgred bg-lgred-light' },
+        { label: '평균 직무 구체화율', value: `${avgScore}%`, sub: '초안 대비 평균 +59%p 고도화', icon: 'sparkles', accent: 'text-emerald-700 bg-emerald-50' },
+        { label: '자동화 잠재력 "높음" 비중', value: `${highAutoPct}%`, sub: `전체 ${total}건 중 ${highAutoCount}건 BPR 우선 대상`, icon: 'cpu', accent: 'text-amber-700 bg-amber-50' },
+        { label: '최다 언급 Pain Point', value: sortedKws[0]?.[0] || '-', sub: sortedKws[1] ? `2위: ${sortedKws[1][0]}` : '현장 핵심 병목 키워드', icon: 'alert-octagon', accent: 'text-indigo-700 bg-indigo-50', isText: true }
       ];
 
       document.getElementById('admin-kpi-grid').innerHTML = kpis.map(k => `
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-card flex flex-col justify-between">
           <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold text-slate-500">${k.label}</span>
-            <span class="w-9 h-9 rounded-xl flex items-center justify-center ${k.accent}">
-              <i data-lucide="${k.icon}" class="w-4 h-4"></i>
-            </span>
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center ${k.accent}"><i data-lucide="${k.icon}" class="w-4 h-4"></i></span>
           </div>
           <div>
-            <div class="${k.isTextValue ? 'text-lg sm:text-xl truncate' : 'text-2xl sm:text-3xl'} font-extrabold text-charcoal" title="${escapeHtml(k.value)}">${escapeHtml(k.value)}</div>
+            <div class="${k.isText ? 'text-lg sm:text-xl truncate' : 'text-2xl sm:text-3xl'} font-extrabold text-charcoal">${escapeHtml(k.value)}</div>
             <div class="text-xs text-slate-500 mt-1">${escapeHtml(k.sub)}</div>
           </div>
         </div>
@@ -1968,84 +2097,43 @@ ${transcript}
     }
 
     function renderAdminCharts() {
-      // 1. Job Group Bar Chart
       const groupLabels = JOB_GROUPS.map(g => g.id);
-      const groupCounts = groupLabels.map(label => state.db.filter(d => d.jobGroup === label).length);
+      const groupCounts = groupLabels.map(l => state.db.filter(d => d.jobGroup === l).length);
 
       const ctxBar = document.getElementById('chart-job-groups').getContext('2d');
       if (state.charts.jobGroups) state.charts.jobGroups.destroy();
-
       state.charts.jobGroups = new Chart(ctxBar, {
         type: 'bar',
         data: {
           labels: groupLabels.map(l => l.replace('본사 ', '본사\n')),
-          datasets: [{
-            label: '수집 건수',
-            data: groupCounts,
-            backgroundColor: '#A50034',
-            hoverBackgroundColor: '#850029',
-            borderRadius: 8,
-            maxBarThickness: 38
-          }]
+          datasets: [{ label: '수집 건수', data: groupCounts, backgroundColor: '#A50034', borderRadius: 8, maxBarThickness: 38 }]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: { label: (ctx) => ` ${ctx.raw}건 수집` }
-            }
-          },
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
           scales: {
-            y: {
-              beginAtZero: true,
-              ticks: { stepSize: 1, precision: 0, font: { family: 'Pretendard' } },
-              grid: { color: '#F1F5F9' }
-            },
-            x: {
-              ticks: { font: { size: 11, family: 'Pretendard', weight: '600' } },
-              grid: { display: false }
-            }
+            y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#F1F5F9' } },
+            x: { ticks: { font: { size: 11, weight: '600' } }, grid: { display: false } }
           }
         }
       });
 
-      // 2. Automation Potential Doughnut Chart
       const autoCounts = [
         state.db.filter(d => d.automationPotential === '높음').length,
         state.db.filter(d => d.automationPotential === '중간').length,
         state.db.filter(d => d.automationPotential === '낮음').length
       ];
-
       const ctxPie = document.getElementById('chart-automation').getContext('2d');
       if (state.charts.automation) state.charts.automation.destroy();
-
       state.charts.automation = new Chart(ctxPie, {
         type: 'doughnut',
         data: {
-          labels: ['높음 (즉시 BPR/자동화 권장)', '중간 (프로세스 개선 검토)', '낮음 (고유 판단/대면 중심)'],
-          datasets: [{
-            data: autoCounts,
-            backgroundColor: ['#A50034', '#F59E0B', '#10B981'],
-            borderWidth: 2,
-            borderColor: '#FFFFFF'
-          }]
+          labels: ['높음 (즉시 자동화 권장)', '중간 (프로세스 개선)', '낮음 (대면/판단 중심)'],
+          datasets: [{ data: autoCounts, backgroundColor: ['#A50034', '#F59E0B', '#10B981'], borderWidth: 2, borderColor: '#FFFFFF' }]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '62%',
-          plugins: {
-            legend: {
-              position: 'right',
-              labels: {
-                boxWidth: 12,
-                padding: 14,
-                font: { size: 12, family: 'Pretendard', weight: '600' }
-              }
-            }
-          }
+          responsive: true, maintainAspectRatio: false, cutout: '62%',
+          plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 14, font: { size: 12, weight: '600' } } } }
         }
       });
     }
@@ -2053,18 +2141,10 @@ ${transcript}
     function getFilteredDB() {
       const groupFilter = document.getElementById('admin-filter-group')?.value || 'ALL';
       const keyword = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
-
       return state.db.filter(item => {
         if (groupFilter !== 'ALL' && item.jobGroup !== groupFilter) return false;
         if (!keyword) return true;
-        const searchable = [
-          item.jobGroup,
-          item.jobTitle,
-          item.employeeName,
-          item.painPointKeyword,
-          ...(item.tasks || []).map(t => t.name),
-          ...(item.competencies || [])
-        ].join(' ').toLowerCase();
+        const searchable = [item.jobGroup, item.jobTitle, item.employeeName, item.painPointKeyword, ...(item.tasks || []).map(t => t.name), ...(item.competencies || [])].join(' ').toLowerCase();
         return searchable.includes(keyword);
       });
     }
@@ -2073,15 +2153,8 @@ ${transcript}
       const rows = getFilteredDB();
       document.getElementById('table-filtered-count').textContent = `${rows.length}건`;
       const tbody = document.getElementById('admin-table-body');
-
       if (rows.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="7" class="py-12 text-center text-slate-400 text-sm">
-              검색 조건에 일치하는 직무분석 데이터가 없습니다.
-            </td>
-          </tr>
-        `;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400 text-sm">검색 조건에 일치하는 직무분석 데이터가 없습니다.</td></tr>`;
         return;
       }
 
@@ -2090,22 +2163,16 @@ ${transcript}
         const taskSummary = (item.tasks || []).slice(0, 2).map(t => t.name).join(' · ');
         const autoBadge = item.automationPotential === '높음'
           ? 'bg-rose-50 text-lgred border-rose-200'
-          : item.automationPotential === '중간'
-            ? 'bg-amber-50 text-amber-700 border-amber-200'
-            : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          : item.automationPotential === '중간' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
 
         return `
           <tr onclick="openDetailPanel('${item.id}')" class="hover:bg-slate-50/90 cursor-pointer transition">
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${escapeHtml(item.jobGroup)}</span>
-            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${escapeHtml(item.jobGroup)}</span></td>
             <td class="py-3.5 px-4">
               <div class="font-bold text-charcoal text-sm">${escapeHtml(item.jobTitle)}</div>
               <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(item.employeeName)} · ${escapeHtml(item.mode)}</div>
             </td>
-            <td class="py-3.5 px-4 max-w-xs">
-              <div class="text-xs text-slate-600 line-clamp-2">${escapeHtml(taskSummary)}</div>
-            </td>
+            <td class="py-3.5 px-4 max-w-xs"><div class="text-xs text-slate-600 line-clamp-2">${escapeHtml(taskSummary)}</div></td>
             <td class="py-3.5 px-4 whitespace-nowrap">
               <div class="text-xs font-bold text-lgred">${topTask ? `${topTask.weight}%` : '-'}</div>
               <div class="text-[11px] text-slate-500 max-w-[140px] truncate">${escapeHtml(topTask?.name || '')}</div>
@@ -2116,15 +2183,12 @@ ${transcript}
               </div>
             </td>
             <td class="py-3.5 px-4 text-center whitespace-nowrap">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${autoBadge}">
-                ${escapeHtml(item.automationPotential)}
-              </span>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${autoBadge}">${escapeHtml(item.automationPotential)}</span>
             </td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap">
               <button type="button" onclick="event.stopPropagation(); openDetailPanel('${item.id}')"
                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-lgred hover:text-white text-slate-700 border border-slate-200 text-xs font-semibold transition">
-                조회
-                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                조회 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
               </button>
             </td>
           </tr>
@@ -2133,111 +2197,81 @@ ${transcript}
       lucide.createIcons();
     }
 
-    /* --- Slide-Over Detail Panel --- */
     function openDetailPanel(id) {
       const item = state.db.find(d => d.id === id);
       if (!item) return;
+      state.activePanelRecordId = id;
 
       document.getElementById('panel-job-group').textContent = item.jobGroup;
       document.getElementById('panel-created-at').textContent = `${item.id} · ${item.createdAt}`;
       document.getElementById('panel-job-title').textContent = item.jobTitle;
 
-      const autoColor = item.automationPotential === '높음'
-        ? 'bg-rose-50 border-rose-200 text-lgred'
-        : item.automationPotential === '중간'
-          ? 'bg-amber-50 border-amber-200 text-amber-800'
-          : 'bg-emerald-50 border-emerald-200 text-emerald-800';
+      const transcriptHtml = (item.transcript || []).length > 0
+        ? (item.transcript || []).map(m => `
+            <div class="text-xs p-2.5 rounded-lg ${m.role === 'user' ? 'bg-charcoal text-white ml-6' : 'bg-white border border-slate-200 text-slate-700 mr-6'}">
+              <span class="font-bold opacity-75 mr-1">${m.role === 'user' ? '[임직원]' : '[AI]'}</span>${escapeHtml(m.text)}
+            </div>
+          `).join('')
+        : '<div class="text-xs text-slate-400">저장된 대화 원문이 없습니다.</div>';
 
       document.getElementById('panel-content').innerHTML = `
-        <!-- Meta Strip -->
         <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
           <div class="text-xs text-slate-600 space-y-0.5">
             <div>작성자: <strong class="text-charcoal">${escapeHtml(item.employeeName)}</strong> (${escapeHtml(item.tenure)})</div>
-            <div>수집 유형: <strong>${escapeHtml(item.mode)}</strong></div>
+            <div>수집 유형: <strong>${escapeHtml(item.mode)}</strong> · 구체화율: <strong class="text-lgred">${item.asIsScore}% → ${item.toBeScore}%</strong></div>
           </div>
-          <div class="flex items-center gap-3">
-            <div class="text-right">
-              <div class="text-[11px] text-slate-400">구체화율 향상</div>
-              <div class="text-sm font-extrabold text-lgred">${item.asIsScore}% → ${item.toBeScore}%</div>
-            </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="exportPanelRecord('csv')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-charcoal hover:bg-slate-100">CSV</button>
+            <button type="button" onclick="exportPanelRecord('json')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-charcoal hover:bg-slate-100">JSON</button>
           </div>
         </div>
 
-        <!-- Job Summary -->
         <div>
           <h4 class="text-xs font-bold text-slate-500 uppercase mb-1.5">직무 개요</h4>
           <p class="text-sm text-charcoal leading-relaxed">${escapeHtml(item.jobSummary)}</p>
         </div>
 
-        <!-- Core Tasks with Weight Bars -->
         <div>
-          <h4 class="text-xs font-bold text-slate-500 uppercase mb-2.5">핵심 과업 및 월간 비중 (100%)</h4>
-          <div class="space-y-2.5">
+          <h4 class="text-xs font-bold text-slate-500 uppercase mb-2.5">핵심 과업 및 비중 (100%)</h4>
+          <div class="space-y-2">
             ${(item.tasks || []).map(t => `
-              <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <span class="font-bold text-sm text-charcoal">${escapeHtml(t.name)}</span>
-                  <span class="font-extrabold text-sm text-lgred shrink-0">${t.weight}%</span>
+              <div class="p-3 rounded-xl border border-slate-200 bg-white">
+                <div class="flex items-center justify-between text-sm font-bold">
+                  <span class="text-charcoal">${escapeHtml(t.name)}</span>
+                  <span class="text-lgred">${t.weight}%</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-2">${escapeHtml(t.detail)} · <span class="text-slate-700 font-medium">${escapeHtml(t.cycle)} / ${escapeHtml(t.system)}</span></p>
-                <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                  <div class="h-full rounded-full bg-lgred" style="width: ${Math.min(100, t.weight)}%"></div>
-                </div>
+                <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(t.detail)} (${escapeHtml(t.cycle)} / ${escapeHtml(t.system)})</div>
               </div>
             `).join('')}
           </div>
         </div>
 
-        <!-- As-Is vs To-Be Summary -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold text-lgred">
+            <span>Pain Point &amp; AI BPR 제언</span>
+            <span>잠재력: ${escapeHtml(item.automationPotential)}</span>
+          </div>
+          <ul class="text-xs text-slate-700 space-y-1">
+            ${(item.painPoints || []).map(p => `<li>• ${escapeHtml(p)}</li>`).join('')}
+          </ul>
+          <div class="p-2.5 rounded-lg bg-white text-xs text-charcoal border border-rose-100">
+            <strong class="text-lgred">인사이트:</strong> ${escapeHtml(item.bprInsight)}
+          </div>
+        </div>
+
+        <!-- Full Interview Transcript -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
           <h4 class="text-xs font-bold text-charcoal flex items-center gap-1.5">
-            <i data-lucide="git-compare" class="w-3.5 h-3.5 text-lgred"></i> 기존 초안 (As-Is) 대비 고도화 요약
+            <i data-lucide="messages-square" class="w-4 h-4 text-lgred"></i> 전체 인터뷰 대화 원문 (외부 AI 2차 고도화용)
           </h4>
-          <p class="text-xs text-slate-500 bg-white p-2.5 rounded-lg border border-slate-200">"${escapeHtml(item.asIsText)}"</p>
-          <ul class="space-y-1 text-xs text-slate-700 pt-1">
-            ${(item.improvementPoints || []).map(p => `<li class="flex items-start gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i><span>${escapeHtml(p)}</span></li>`).join('')}
-          </ul>
-        </div>
-
-        <!-- Pain Points & AI BPR Insight -->
-        <div class="p-4 rounded-xl border ${autoColor} space-y-3">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="cpu" class="w-4 h-4"></i> Pain Point 및 AI 업무 자동화(BPR) 제언
-            </h4>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/80">잠재력: ${escapeHtml(item.automationPotential)}</span>
-          </div>
-          <ul class="space-y-1 text-xs">
-            ${(item.painPoints || []).map(p => `<li class="flex items-start gap-1.5"><span class="font-bold">•</span><span>${escapeHtml(p)}</span></li>`).join('')}
-          </ul>
-          <div class="p-3 rounded-lg bg-white/90 text-xs text-charcoal leading-relaxed border border-white">
-            <strong class="text-lgred">HR/BPR 인사이트:</strong> ${escapeHtml(item.bprInsight)}
-          </div>
-        </div>
-
-        <!-- Competencies & Tools -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="p-3.5 rounded-xl border border-slate-200">
-            <h4 class="text-xs font-bold text-slate-500 mb-2">필수 역량</h4>
-            <div class="flex flex-wrap gap-1.5">
-              ${(item.competencies || []).map(c => `<span class="px-2 py-0.5 rounded bg-lgred-light text-lgred text-xs font-semibold">${escapeHtml(c)}</span>`).join('')}
-            </div>
-          </div>
-          <div class="p-3.5 rounded-xl border border-slate-200">
-            <h4 class="text-xs font-bold text-slate-500 mb-2">사용 시스템 / 협업 부서</h4>
-            <div class="flex flex-wrap gap-1.5">
-              ${(item.tools || []).map(t => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-medium">${escapeHtml(t)}</span>`).join('')}
-            </div>
-          </div>
+          <div class="space-y-2 max-h-60 overflow-y-auto pr-1">${transcriptHtml}</div>
         </div>
       `;
 
       const backdrop = document.getElementById('detail-panel-backdrop');
       const panel = document.getElementById('detail-panel');
       backdrop.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        panel.classList.remove('translate-x-full');
-      });
+      requestAnimationFrame(() => panel.classList.remove('translate-x-full'));
       lucide.createIcons();
     }
 
@@ -2245,21 +2279,11 @@ ${transcript}
       const backdrop = document.getElementById('detail-panel-backdrop');
       const panel = document.getElementById('detail-panel');
       panel.classList.add('translate-x-full');
-      setTimeout(() => {
-        backdrop.classList.add('hidden');
-      }, 280);
+      setTimeout(() => backdrop.classList.add('hidden'), 280);
     }
 
-    /* --- Sample DB Reset (Inline confirmation, no confirm()) --- */
-    function openResetConfirm() {
-      document.getElementById('reset-confirm-box').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeResetConfirm() {
-      document.getElementById('reset-confirm-box').classList.add('hidden');
-    }
-
+    function openResetConfirm() { document.getElementById('reset-confirm-box').classList.remove('hidden'); lucide.createIcons(); }
+    function closeResetConfirm() { document.getElementById('reset-confirm-box').classList.add('hidden'); }
     function confirmResetDB() {
       state.db = JSON.parse(JSON.stringify(INITIAL_SAMPLE_DB));
       saveDB();
@@ -2268,69 +2292,144 @@ ${transcript}
       showToast('하이프라자 기본 샘플 데이터 5건으로 초기화되었습니다.', 'info');
     }
 
-    /* --- CSV Download with UTF-8 BOM for Korean Excel --- */
-    function exportToCSV() {
-      const rows = getFilteredDB();
-      if (rows.length === 0) {
-        showToast('다운로드할 데이터가 없습니다.', 'error');
-        return;
-      }
-
-      const headers = [
-        '문서ID', '수집일시', '수집방식', '직군', '직무명', '작성자', '직책/연차',
-        '직무개요', '핵심과업 및 비중(%)', '필수역량', '사용시스템', '협업부서',
-        'As-Is 구체화율(%)', 'To-Be 구체화율(%)', 'Pain Point 키워드', 'Pain Point 상세',
-        '자동화 잠재력', 'BPR/자동화 인사이트'
-      ];
-
-      const csvEscape = (val) => {
-        const str = String(val ?? '').replace(/"/g, '""');
-        return `"${str}"`;
-      };
-
-      const lines = [headers.map(csvEscape).join(',')];
-      rows.forEach(r => {
-        const tasksStr = (r.tasks || []).map(t => `${t.name}(${t.weight}%, ${t.cycle}, ${t.system})`).join(' / ');
-        const line = [
-          r.id,
-          r.createdAt,
-          r.mode,
-          r.jobGroup,
-          r.jobTitle,
-          r.employeeName,
-          r.tenure,
-          r.jobSummary,
-          tasksStr,
-          (r.competencies || []).join(', '),
-          (r.tools || []).join(', '),
-          (r.collaborators || []).join(', '),
-          r.asIsScore,
-          r.toBeScore,
-          r.painPointKeyword,
-          (r.painPoints || []).join(' / '),
-          r.automationPotential,
-          r.bprInsight
-        ].map(csvEscape).join(',');
-        lines.push(line);
-      });
-
-      const bom = '\uFEFF';
-      const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    /* =========================================================================
+       11. MULTI-FORMAT EXPORT (CSV w/ UTF-8 BOM, JSON, AI-READY MARKDOWN .md)
+       ========================================================================= */
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const today = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `하이프라자_전사_직무분석DB_${today}.csv`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-
-      showToast(`총 ${rows.length}건의 직무분석 DB를 CSV 파일로 다운로드했습니다.`);
     }
 
-    // Boot App
+    function formatTranscriptText(r) {
+      return (r.transcript || []).map(m => `${m.role === 'user' ? '[임직원]' : '[AI]'} ${m.text}`).join(' | ');
+    }
+
+    function buildCSVContent(records) {
+      const headers = [
+        '문서ID', '수집일시', '수집방식', '직군', '직무명', '작성자', '직책/연차',
+        '직무개요', '핵심과업(비중포함)', '필수역량', '사용툴', '협업부서',
+        'Pain Point', '자동화잠재력', '추천CDP', 'As-Is 초안', '전체 인터뷰 대화 원문(Transcript)'
+      ];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.map(esc).join(',')];
+
+      records.forEach(r => {
+        const tasksStr = (r.tasks || []).map(t => `${t.name}(${t.weight}%, ${t.cycle}, ${t.system})`).join(' / ');
+        const cdpStr = (r.cdpTracks || []).map(c => `${c.trackName}: ${c.targetRole}`).join(' / ');
+        lines.push([
+          r.id, r.createdAt, r.mode, r.jobGroup, r.jobTitle, r.employeeName, r.tenure,
+          r.jobSummary, tasksStr, (r.competencies || []).join(', '), (r.tools || []).join(', '),
+          (r.collaborators || []).join(', '), (r.painPoints || []).join(' / '),
+          r.automationPotential, cdpStr, r.asIsText, formatTranscriptText(r)
+        ].map(esc).join(','));
+      });
+      return '\uFEFF' + lines.join('\r\n');
+    }
+
+    function buildMarkdownForAI(records) {
+      const header = `# (주)하이프라자 직무기술서(JD) 2차 정밀 고도화용 데이터 패키지
+
+> **외부 AI(ChatGPT / Gemini / Claude) 활용 가이드:**
+> 아래 내용을 복사해 붙여넣거나 이 파일(.md)을 그대로 업로드한 뒤 다음 프롬프트를 실행하세요.
+> *"첨부된 인터뷰 원문과 1차 구조화 초안을 바탕으로, 가전유통업(LG베스트샵) 실무에 최적화된 최종 표준 직무기술서(JD), 정량적 KPI 지표, 직급별 역량 정의서, 그리고 BPR/자동화 실행 과제를 정밀하게 고도화해 주세요."*
+
+---
+`;
+      const body = records.map((r, idx) => {
+        const tasksMd = (r.tasks || []).map(t => `- **${t.name}** (${t.weight}% | 주기: ${t.cycle} | 시스템: ${t.system}): ${t.detail}`).join('\n');
+        const cdpMd = (r.cdpTracks || []).map(c => `- **${c.trackName}** (${c.horizon}, 목표: ${c.targetRole})\n  - 보완 역량: ${(c.competencyGaps || []).join(', ')}\n  - 추천 학습: ${(c.learningKeywords || []).join(', ')}`).join('\n');
+        const transcriptMd = (r.transcript || []).map(m => `- **${m.role === 'user' ? '임직원' : 'AI'}:** ${m.text}`).join('\n');
+
+        return `## ${idx + 1}. [${r.jobGroup}] ${r.jobTitle} (${r.id})
+- **작성자:** ${r.employeeName} (${r.tenure}) | **수집방식:** ${r.mode} | **생성일시:** ${r.createdAt}
+- **구체화율:** As-Is ${r.asIsScore}% → To-Be ${r.toBeScore}%
+- **As-Is 초안:** ${r.asIsText}
+
+### 1) 1차 구조화 직무기술서 초안
+- **직무개요:** ${r.jobSummary}
+- **필수역량:** ${(r.competencies || []).join(', ')}
+- **사용툴:** ${(r.tools || []).join(', ')}
+- **협업부서:** ${(r.collaborators || []).join(', ')}
+
+### 2) 핵심 과업 및 업무 비중
+${tasksMd}
+
+### 3) Pain Point 및 자동화 잠재력 (${r.automationPotential})
+- ${(r.painPoints || []).join('\n- ')}
+- **BPR 제언:** ${r.bprInsight}
+
+### 4) 맞춤형 CDP 로드맵
+${cdpMd}
+
+### 5) 전체 인터뷰 대화 원문 (Transcript)
+${transcriptMd || '- (원문 없음)'}
+
+---
+`;
+      }).join('\n');
+
+      return header + body;
+    }
+
+    function exportDBToCSV() {
+      const rows = getFilteredDB();
+      if (!rows.length) return showToast('다운로드할 데이터가 없습니다.', 'error');
+      const today = new Date().toISOString().slice(0, 10);
+      triggerDownload(buildCSVContent(rows), `하이프라자_직무분석DB_${today}.csv`, 'text/csv;charset=utf-8;');
+      showToast(`총 ${rows.length}건의 DB(대화 원문 포함)를 CSV로 다운로드했습니다.`);
+    }
+
+    function exportDBToJSON() {
+      const rows = getFilteredDB();
+      if (!rows.length) return showToast('다운로드할 데이터가 없습니다.', 'error');
+      const today = new Date().toISOString().slice(0, 10);
+      triggerDownload(JSON.stringify(rows, null, 2), `하이프라자_직무분석DB_${today}.json`, 'application/json;charset=utf-8;');
+      showToast(`총 ${rows.length}건의 구조화 DB를 JSON으로 다운로드했습니다.`);
+    }
+
+    function exportDBToMarkdown() {
+      const rows = getFilteredDB();
+      if (!rows.length) return showToast('다운로드할 데이터가 없습니다.', 'error');
+      const today = new Date().toISOString().slice(0, 10);
+      triggerDownload(buildMarkdownForAI(rows), `하이프라자_AI고도화용_전체DB_${today}.md`, 'text/markdown;charset=utf-8;');
+      showToast(`외부 AI 2차 고도화용 마크다운(.md) 파일을 다운로드했습니다.`);
+    }
+
+    function exportSingleRecord(format) {
+      const r = state.currentResult;
+      if (!r) return;
+      exportOne(r, format);
+    }
+
+    function exportPanelRecord(format) {
+      const r = state.db.find(d => d.id === state.activePanelRecordId);
+      if (!r) return;
+      exportOne(r, format);
+    }
+
+    function exportOne(r, format) {
+      const safeName = `${r.id}_${r.employeeName}`.replace(/\s+/g, '_');
+      if (format === 'csv') {
+        triggerDownload(buildCSVContent([r]), `${safeName}.csv`, 'text/csv;charset=utf-8;');
+        showToast('개별 직무 데이터(CSV)를 다운로드했습니다.');
+      } else if (format === 'json') {
+        triggerDownload(JSON.stringify(r, null, 2), `${safeName}.json`, 'application/json;charset=utf-8;');
+        showToast('개별 직무 데이터(JSON)를 다운로드했습니다.');
+      } else {
+        triggerDownload(buildMarkdownForAI([r]), `${safeName}_AI고도화용.md`, 'text/markdown;charset=utf-8;');
+        showToast('외부 AI 업로드용 마크다운(.md)을 다운로드했습니다.');
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
+```
